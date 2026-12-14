@@ -1,0 +1,87 @@
+<?php
+
+namespace App\Providers;
+
+use Carbon\CarbonImmutable;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Date;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rules\Password;
+
+class AppServiceProvider extends ServiceProvider
+{
+    /**
+     * Register any application services.
+     */
+    public function register(): void
+    {
+        //
+    }
+
+    /**
+     * Bootstrap any application services.
+     */
+    public function boot(): void
+    {
+        $this->configureDefaults();
+        $this->configureModels();
+        $this->configureRateLimiting();
+    }
+
+    /**
+     * Configure default behaviors for production-ready applications.
+     */
+    protected function configureDefaults(): void
+    {
+        Date::use(CarbonImmutable::class);
+
+        DB::prohibitDestructiveCommands(
+            app()->isProduction(),
+        );
+
+        Password::defaults(fn (): ?Password => app()->isProduction()
+            ? Password::min(12)
+                ->mixedCase()
+                ->letters()
+                ->numbers()
+                ->symbols()
+                ->uncompromised()
+            : null,
+        );
+    }
+
+    protected function configureModels(): void
+    {
+        Model::preventLazyLoading(! app()->isProduction());
+        Model::preventSilentlyDiscardingAttributes(! app()->isProduction());
+    }
+
+    protected function configureRateLimiting(): void
+    {
+        // Kept in the cache store, so the limit survives restarts and holds across workers.
+        RateLimiter::for('recruitment', fn (Request $request): Limit => Limit::perHour(3)
+            ->by('recruitment|'.$request->ip())
+            ->response(fn (Request $req, array $headers) => back()->withErrors([
+                'ic_name' => 'Terlalu banyak lamaran dari jaringan ini. Coba lagi dalam 1 jam.',
+            ])));
+
+        RateLimiter::for('login', function (Request $request): Limit {
+            $key = Str::transliterate(Str::lower($request->string('login')->toString()).'|'.$request->ip());
+
+            return Limit::perMinute(5)
+                ->by($key)
+                ->response(function (Request $req, array $headers) {
+                    $seconds = (int) ($headers['Retry-After'] ?? 60);
+
+                    return back()->withErrors([
+                        'login' => "Terlalu banyak percobaan login. Coba lagi dalam {$seconds} detik.",
+                    ]);
+                });
+        });
+    }
+}

@@ -1,0 +1,89 @@
+<?php
+
+use App\Http\Controllers\Admin\AuthController;
+use App\Http\Controllers\Admin\BackupController;
+use App\Http\Controllers\Admin\ContentController;
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\DivisionController;
+use App\Http\Controllers\Admin\GalleryController as AdminGalleryController;
+use App\Http\Controllers\Admin\MediaUploadController;
+use App\Http\Controllers\Admin\MemberController;
+use App\Http\Controllers\Admin\OrganizationController;
+use App\Http\Controllers\Admin\RankController;
+use App\Http\Controllers\Admin\RecruitmentController as AdminRecruitmentController;
+use App\Http\Controllers\Admin\StoryController as AdminStoryController;
+use App\Http\Controllers\GalleryController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\MemberDirectoryController;
+use App\Http\Controllers\OrganizationPageController;
+use App\Http\Controllers\RecruitmentController;
+use App\Http\Controllers\SitemapController;
+use App\Http\Controllers\StoryController;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/members', [MemberDirectoryController::class, 'index'])->name('members.index');
+Route::get('/members/{member}', [MemberDirectoryController::class, 'show'])->whereNumber('member')->name('members.show');
+Route::get('/structure', [OrganizationPageController::class, 'structure'])->name('structure');
+Route::get('/rules', [OrganizationPageController::class, 'rules'])->name('rules');
+Route::get('/gallery', [GalleryController::class, 'index'])->name('gallery.index');
+Route::get('/ssrp', [StoryController::class, 'index'])->name('ssrp.index');
+Route::get('/ssrp/{story}', [StoryController::class, 'show'])->whereNumber('story')->name('ssrp.show');
+Route::post('/recruitment', [RecruitmentController::class, 'store'])
+    ->middleware('throttle:recruitment')
+    ->name('recruitment.store');
+Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
+
+Route::prefix('admin')->group(function (): void {
+    Route::middleware('guest')->group(function (): void {
+        Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+        Route::post('/login', [AuthController::class, 'login'])
+            ->middleware('throttle:login')
+            ->name('admin.login.store');
+    });
+
+    Route::middleware('auth')->group(function (): void {
+        Route::get('/', fn () => redirect()->route('admin.dashboard'))->name('admin.index');
+        Route::get('/dashboard', DashboardController::class)->name('admin.dashboard');
+        Route::post('/logout', [AuthController::class, 'logout'])->name('admin.logout');
+
+        Route::get('/content', [ContentController::class, 'editContent'])->name('admin.content');
+        Route::get('/seo', [ContentController::class, 'editSeo'])->name('admin.seo');
+        Route::put('/content', [ContentController::class, 'update'])->name('admin.content.update');
+
+        Route::get('/members', [MemberController::class, 'index'])->name('admin.members.index');
+        Route::post('/members', [MemberController::class, 'store'])->name('admin.members.store');
+        Route::put('/members/{member}', [MemberController::class, 'update'])->name('admin.members.update');
+        Route::delete('/members/{member}', [MemberController::class, 'destroy'])->name('admin.members.destroy');
+
+        Route::get('/gallery', [AdminGalleryController::class, 'index'])->name('admin.gallery.index');
+        Route::post('/gallery', [AdminGalleryController::class, 'store'])->name('admin.gallery.store');
+        Route::put('/gallery/{item}', [AdminGalleryController::class, 'update'])->name('admin.gallery.update');
+        Route::delete('/gallery/{item}', [AdminGalleryController::class, 'destroy'])->name('admin.gallery.destroy');
+
+        Route::get('/ssrp', [AdminStoryController::class, 'index'])->name('admin.ssrp.index');
+        Route::post('/ssrp', [AdminStoryController::class, 'store'])->name('admin.ssrp.store');
+        Route::put('/ssrp/{story}', [AdminStoryController::class, 'update'])->name('admin.ssrp.update');
+        Route::delete('/ssrp/{story}', [AdminStoryController::class, 'destroy'])->name('admin.ssrp.destroy');
+
+        Route::get('/recruitment', [AdminRecruitmentController::class, 'index'])->name('admin.recruitment.index');
+        Route::put('/recruitment/{application}', [AdminRecruitmentController::class, 'update'])->name('admin.recruitment.update');
+        Route::delete('/recruitment/{application}', [AdminRecruitmentController::class, 'destroy'])->name('admin.recruitment.destroy');
+
+        Route::get('/organization', [OrganizationController::class, 'index'])->name('admin.organization');
+        Route::post('/divisions', [DivisionController::class, 'store'])->name('admin.divisions.store');
+        Route::put('/divisions/{division}', [DivisionController::class, 'update'])->name('admin.divisions.update');
+        Route::delete('/divisions/{division}', [DivisionController::class, 'destroy'])->name('admin.divisions.destroy');
+
+        Route::post('/ranks', [RankController::class, 'store'])->name('admin.ranks.store');
+        Route::put('/ranks/{rank}', [RankController::class, 'update'])->name('admin.ranks.update');
+        Route::delete('/ranks/{rank}', [RankController::class, 'destroy'])->name('admin.ranks.destroy');
+
+        Route::get('/backup', [BackupController::class, 'index'])->name('admin.backup.index');
+        Route::get('/backup/download', [BackupController::class, 'download'])->name('admin.backup.download');
+        Route::post('/backup/restore', [BackupController::class, 'restore'])->name('admin.backup.restore');
+
+        Route::post('/media', [MediaUploadController::class, 'store'])->name('admin.media.store');
+        Route::delete('/media', [MediaUploadController::class, 'destroy'])->name('admin.media.destroy');
+    });
+});

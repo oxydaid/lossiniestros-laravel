@@ -1,0 +1,58 @@
+services:
+    db:
+        image: mariadb:11
+        container_name: los-siniestros-mariadb
+        restart: unless-stopped
+        environment:
+            MARIADB_DATABASE: ${DB_DATABASE:-los_siniestros}
+            MARIADB_USER: ${DB_USERNAME:-lst}
+            MARIADB_PASSWORD: ${DB_PASSWORD:-lst_secret_password}
+            MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-lst_root_password}
+        volumes:
+            - db_data:/var/lib/mysql
+        healthcheck:
+            test: ['CMD', 'healthcheck.sh', '--connect', '--innodb_initialized']
+            interval: 5s
+            timeout: 5s
+            retries: 10
+
+    redis:
+        image: redis:7-alpine
+        container_name: los-siniestros-redis
+        restart: unless-stopped
+
+    app:
+        build:
+            context: .
+            dockerfile: Dockerfile
+        container_name: los-siniestros-laravel
+        restart: unless-stopped
+        depends_on:
+            db:
+                condition: service_healthy
+            redis:
+                condition: service_started
+        ports:
+            - '${APP_PORT:-8080}:80'
+        environment:
+            APP_NAME: 'Los Siniestros'
+            APP_ENV: production
+            APP_DEBUG: 'false'
+            APP_KEY: ${APP_KEY:?Set APP_KEY in .env}
+            APP_URL: ${APP_URL:-http://localhost:8080}
+            DB_CONNECTION: mariadb
+            DB_HOST: db
+            DB_PORT: 3306
+            DB_DATABASE: ${DB_DATABASE:-los_siniestros}
+            DB_USERNAME: ${DB_USERNAME:-lst}
+            DB_PASSWORD: ${DB_PASSWORD:-lst_secret_password}
+            CACHE_STORE: redis
+            SESSION_DRIVER: redis
+            QUEUE_CONNECTION: redis
+            REDIS_HOST: redis
+        volumes:
+            - app_uploads:/app/storage/app/public/uploads
+
+volumes:
+    db_data:
+    app_uploads:

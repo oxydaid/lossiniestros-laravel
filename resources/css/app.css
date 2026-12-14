@@ -1,0 +1,145 @@
+@import 'tailwindcss';
+@plugin '@tailwindcss/typography';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+@theme {
+    --color-dark: #141012;
+    --color-surface: #1f181b;
+    --color-surface2: #2b2024;
+    --color-accent: #9d2a2a;
+    --color-gold: #da4e4e;
+    --color-cream: #f0e6e8;
+    --color-muted: #9a8589;
+
+    --font-heading: 'Barlow Condensed', 'Barlow Condensed Fallback', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+}
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 90px;
+        background-color: var(--color-dark);
+        color: var(--color-cream);
+    }
+
+    body {
+        overflow-x: clip;
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--color-gold);
+        outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        html {
+            scroll-behavior: auto;
+        }
+
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+        }
+    }
+}
+
+.gold-line {
+    background: linear-gradient(90deg, var(--color-gold), transparent);
+}
+
+[data-reveal] {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0);
+    transition:
+        opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity, transform;
+}
+
+[data-reveal='left'] {
+    transform: translate3d(-26px, 0, 0);
+}
+
+[data-reveal='right'] {
+    transform: translate3d(26px, 0, 0);
+}
+
+[data-reveal='scale'] {
+    transform: scale(0.95);
+}
+
+[data-reveal].is-revealed {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    will-change: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-reveal] {
+        opacity: 1 !important;
+        transform: none !important;
+    }
+}
+
+.outline-text {
+    -webkit-text-stroke: 1px
+        color-mix(in srgb, var(--color-gold) 40%, transparent);
+    color: transparent;
+}
+
+.image-overlay {
+    background: linear-gradient(
+        0deg,
+        color-mix(in srgb, var(--color-dark) 94%, transparent) 0%,
+        color-mix(in srgb, var(--color-dark) 56%, transparent) 36%,
+        color-mix(in srgb, var(--color-dark) 4%, transparent) 76%
+    );
+}
+
+/* Custom Tailwind Typography styling for Cartel IC biographies */
+.prose-cartel {
+    --tw-prose-body: color-mix(in srgb, var(--color-cream) 80%, transparent);
+    --tw-prose-headings: var(--color-cream);
+    --tw-prose-lead: color-mix(in srgb, var(--color-cream) 70%, transparent);
+    --tw-prose-links: var(--color-gold);
+    --tw-prose-bold: var(--color-cream);
+    --tw-prose-counters: var(--color-gold);
+    --tw-prose-bullets: var(--color-gold);
+    --tw-prose-hr: rgba(255, 255, 255, 0.1);
+    --tw-prose-quotes: var(--color-cream);
+    --tw-prose-quote-borders: var(--color-gold);
+    --tw-prose-captions: var(--color-muted);
+    --tw-prose-code: var(--color-gold);
+    --tw-prose-pre-bg: var(--color-surface);
+    --tw-prose-th-borders: rgba(255, 255, 255, 0.15);
+    --tw-prose-td-borders: rgba(255, 255, 255, 0.08);
+}
+
+.prose-cartel h1,
+.prose-cartel h2,
+.prose-cartel h3 {
+    font-family: 'Barlow Condensed', sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.nav-dropdown[data-state='open'] {
+    animation: navDropdownIn 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes navDropdownIn {
+    from {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

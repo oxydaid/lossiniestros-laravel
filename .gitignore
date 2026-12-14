@@ -1,0 +1,71 @@
+# Dependensi
+/vendor
+/node_modules
+
+# Hasil build & file yang digenerate otomatis
+/public/build
+/public/hot
+/public/storage
+/public/fonts-manifest.dev.json
+/bootstrap/ssr
+/resources/js/actions
+/resources/js/routes
+/resources/js/wayfinder
+*.tsbuildinfo
+
+# Rahasia & konfigurasi lokal
+.env
+.env.*
+!.env.example
+/auth.json
+/storage/*.key
+
+# Upload pengguna (yang ikut repo hanya .htaccess pengaman)
+/storage/app/public/uploads/*
+!/storage/app/public/uploads/.htaccess
+
+# Gambar lama yang tidak dipakai lagi (bukan gambar default)
+/public/images/logo-lst.webp
+
+# Backup & dump database: berisi data pelamar dan URL webhook
+faction-backup-*.json
+*.sql
+*.sql.gz
+
+# Log, cache, dan file sementara
+*.log
+/storage/pail
+/.phpunit.cache
+.phpunit.result.cache
+
+# Sistem operasi & editor
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+/.fleet
+/.idea
+/.nova
+/.vscode
+/.zed
+/.phpactor.json
+Homestead.json
+Homestead.yaml
+
+# Alat bantu AI
+/.agents
+/.amp
+/.claude
+/.codex
+/.cursor
+/.factory
+/.grok
+/.junie
+/.kiro
+/.pi
+/.mcp.json
+/AGENTS.md
+/CLAUDE.md
+/boost.json
+/opencode.json
+/opencode.jsonc

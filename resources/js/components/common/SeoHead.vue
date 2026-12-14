@@ -1,0 +1,97 @@
+<script setup lang="ts">
+import { Head } from '@inertiajs/vue3';
+import type { SeoMetaPayload } from '@/types/content';
+
+defineProps<{
+    seo: SeoMetaPayload;
+}>();
+</script>
+
+<template>
+    <Head :title="seo.title">
+        <meta
+            v-if="seo.description"
+            head-key="description"
+            name="description"
+            :content="seo.description"
+        />
+        <meta
+            v-if="seo.keywords"
+            head-key="keywords"
+            name="keywords"
+            :content="seo.keywords"
+        />
+        <meta
+            v-if="seo.robots"
+            head-key="robots"
+            name="robots"
+            :content="seo.robots"
+        />
+        <link
+            v-if="seo.canonical"
+            head-key="canonical"
+            rel="canonical"
+            :href="seo.canonical"
+        />
+        <meta
+            v-if="seo.ogTitle"
+            head-key="og:title"
+            property="og:title"
+            :content="seo.ogTitle"
+        />
+        <meta
+            v-if="seo.ogDescription"
+            head-key="og:description"
+            property="og:description"
+            :content="seo.ogDescription"
+        />
+        <meta
+            v-if="seo.ogSiteName"
+            head-key="og:site_name"
+            property="og:site_name"
+            :content="seo.ogSiteName"
+        />
+        <meta
+            v-if="seo.ogUrl"
+            head-key="og:url"
+            property="og:url"
+            :content="seo.ogUrl"
+        />
+        <meta
+            v-if="seo.ogImage"
+            head-key="og:image"
+            property="og:image"
+            :content="seo.ogImage"
+        />
+        <meta
+            v-if="seo.ogType"
+            head-key="og:type"
+            property="og:type"
+            :content="seo.ogType"
+        />
+        <meta
+            v-if="seo.twitterCard"
+            head-key="twitter:card"
+            name="twitter:card"
+            :content="seo.twitterCard"
+        />
+        <meta
+            v-if="seo.ogTitle"
+            head-key="twitter:title"
+            name="twitter:title"
+            :content="seo.ogTitle"
+        />
+        <meta
+            v-if="seo.ogDescription"
+            head-key="twitter:description"
+            name="twitter:description"
+            :content="seo.ogDescription"
+        />
+        <meta
+            v-if="seo.ogImage"
+            head-key="twitter:image"
+            name="twitter:image"
+            :content="seo.ogImage"
+        />
+    </Head>
+</template>
