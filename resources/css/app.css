@@ -121,6 +121,12 @@
     --tw-prose-td-borders: rgba(255, 255, 255, 0.08);
 }
 
+/* Quotes are typed in the text itself; the typography plugin would add a second pair. */
+.prose-cartel blockquote p::before,
+.prose-cartel blockquote p::after {
+    content: none;
+}
+
 .prose-cartel h1,
 .prose-cartel h2,
 .prose-cartel h3 {

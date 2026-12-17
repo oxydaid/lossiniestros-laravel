@@ -1,10 +1,19 @@
 <script setup lang="ts">
-import { router } from '@inertiajs/vue3';
-import { Edit3, Plus, Search, Shield, Trash2 } from 'lucide-vue-next';
-import { computed, ref } from 'vue';
+import { router, usePage } from '@inertiajs/vue3';
 import {
+    Edit3,
+    KeyRound,
+    Plus,
+    Search,
+    Shield,
+    Trash2,
+} from 'lucide-vue-next';
+import { computed, ref, watch } from 'vue';
+import {
+    account as memberAccount,
     destroy as destroyMember,
     store as storeMember,
+    role as memberRole,
     update as updateMember,
 } from '@/actions/App/Http/Controllers/Admin/MemberController';
 import ImageInput from '@/components/admin/ImageInput.vue';
@@ -39,6 +48,7 @@ const props = defineProps<{
     members: Member[];
     divisions: DivisionItem[];
     ranks: RankItem[];
+    accountRoles: Record<number, 'member' | 'officer'>;
     seo: SeoMetaPayload;
 }>();
 
@@ -46,6 +56,27 @@ const toast = useToast();
 const search = ref('');
 const showBioPreview = ref(false);
 const deleting = ref(false);
+
+const page = usePage();
+const issued = ref(page.props.flash?.account ?? null);
+watch(
+    () => page.props.flash?.account,
+    (account) => {
+        if (account) issued.value = account;
+    },
+);
+
+function changeRole(member: Member, event: Event) {
+    const role = (event.target as HTMLSelectElement).value;
+    router.put(memberRole.url(member.id), { role }, { preserveScroll: true });
+}
+
+function issueAccount(member: Member) {
+    const question = `Buat password baru untuk ${member.ic_name}? Password lama (jika ada) tidak berlaku lagi.`;
+    if (!window.confirm(question)) return;
+
+    router.post(memberAccount.url(member.id), {}, { preserveScroll: true });
+}
 
 const emptyForm = (): MemberPayload => ({
     ic_name: '',
@@ -215,6 +246,7 @@ function confirmDelete() {
                                 <th class="px-4 py-3.5">Divisi</th>
                                 <th class="px-4 py-3.5">Jabatan</th>
                                 <th class="px-4 py-3.5">Status</th>
+                                <th class="px-4 py-3.5">Akses</th>
                                 <th class="px-4 py-3.5">Urutan</th>
                                 <th class="px-4 py-3.5 text-right">Aksi</th>
                             </tr>
@@ -278,6 +310,21 @@ function confirmDelete() {
                                         {{ m.status }}
                                     </UiBadge>
                                 </td>
+                                <td class="px-4 py-3 text-xs">
+                                    <select
+                                        v-if="accountRoles[m.id]"
+                                        :value="accountRoles[m.id]"
+                                        :aria-label="`Hak akses ${m.ic_name}`"
+                                        class="rounded-sm border border-white/15 bg-dark px-2 py-1 text-cream"
+                                        @change="changeRole(m, $event)"
+                                    >
+                                        <option value="member">Member</option>
+                                        <option value="officer">Officer</option>
+                                    </select>
+                                    <span v-else class="text-white/30">
+                                        Belum ada akun
+                                    </span>
+                                </td>
                                 <td class="px-4 py-3 text-xs text-white/50">
                                     {{ m.display_order }}
                                 </td>
@@ -285,6 +332,15 @@ function confirmDelete() {
                                     <div
                                         class="inline-flex items-center gap-1.5"
                                     >
+                                        <UiButton
+                                            variant="outline"
+                                            size="icon"
+                                            title="Buat / reset akun login"
+                                            :aria-label="`Akun login ${m.ic_name}`"
+                                            @click="issueAccount(m)"
+                                        >
+                                            <KeyRound class="h-3.5 w-3.5" />
+                                        </UiButton>
                                         <UiButton
                                             variant="outline"
                                             size="icon"
@@ -309,6 +365,19 @@ function confirmDelete() {
                     </table>
                 </div>
             </UiCard>
+
+            <UiDialog
+                :open="issued !== null"
+                :title="`Akun ${issued?.member ?? ''}`"
+                description="Catat dan kirim ke anggota. Password ini hanya tampil sekali."
+                max-width-class="max-w-md"
+                @update:open="issued = null"
+            >
+                <dl class="space-y-2 font-mono text-sm select-all">
+                    <div>Username: {{ issued?.username }}</div>
+                    <div>Password: {{ issued?.password }}</div>
+                </dl>
+            </UiDialog>
 
             <!-- Create / Edit Member Modal -->
             <UiDialog

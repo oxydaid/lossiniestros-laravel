@@ -21,7 +21,7 @@ it('renders home page with up to four high command members and server-side SEO t
     $response->assertOk()
         ->assertSee('og:title', false)
         ->assertSee('application/ld+json', false)
-        ->assertSee('NO MERCY MOB', false)
+        ->assertSee("THE BRANDALL'S 94TH", false)
         ->assertInertia(fn (Assert $page) => $page
             ->component('Home')
             ->has('content.brand')

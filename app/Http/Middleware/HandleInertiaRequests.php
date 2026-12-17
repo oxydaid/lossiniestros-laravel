@@ -35,6 +35,8 @@ class HandleInertiaRequests extends Middleware
                     'id' => $user->id,
                     'name' => $user->name,
                     'email' => $user->email,
+                    'isMember' => $user->member_id !== null,
+                    'role' => $user->role,
                 ] : null,
                 'storageMode' => [
                     'database' => (string) config('database.default'),
@@ -43,6 +45,7 @@ class HandleInertiaRequests extends Middleware
             ],
             'flash' => [
                 'toast' => fn () => $request->session()->get('toast'),
+                'account' => fn () => $request->session()->get('account'),
             ],
         ];
     }

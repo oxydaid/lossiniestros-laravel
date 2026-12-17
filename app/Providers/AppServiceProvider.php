@@ -2,12 +2,14 @@
 
 namespace App\Providers;
 
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
@@ -69,6 +71,15 @@ class AppServiceProvider extends ServiceProvider
             ->response(fn (Request $req, array $headers) => back()->withErrors([
                 'ic_name' => 'Terlalu banyak lamaran dari jaringan ini. Coba lagi dalam 1 jam.',
             ])));
+
+        // Every request spends AI quota: cap each visitor, and the whole site per day.
+        RateLimiter::for('ic-story', fn (Request $request): array => [
+            Limit::perHour(5)->by('ic-story|'.$request->ip()),
+            Limit::perDay(100)->by('ic-story|all'),
+        ]);
+
+        Gate::define('admin', fn (User $user): bool => $user->role === 'admin');
+        Gate::define('panel', fn (User $user): bool => in_array($user->role, ['admin', 'officer'], true));
 
         RateLimiter::for('login', function (Request $request): Limit {
             $key = Str::transliterate(Str::lower($request->string('login')->toString()).'|'.$request->ip());

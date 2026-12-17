@@ -22,7 +22,12 @@ declare module '@inertiajs/core' {
             name: string;
             site: SiteLayoutProps;
             auth: {
-                user: Pick<User, 'id' | 'name' | 'email'> | null;
+                user:
+                    | (Pick<User, 'id' | 'name' | 'email'> & {
+                          isMember: boolean;
+                          role: 'admin' | 'officer' | 'member';
+                      })
+                    | null;
                 storageMode: {
                     database: string;
                     media: string;
@@ -30,6 +35,11 @@ declare module '@inertiajs/core' {
             };
             flash: {
                 toast: FlashToast | null;
+                account: {
+                    member: string;
+                    username: string;
+                    password: string;
+                } | null;
             };
             [key: string]: unknown;
         };

@@ -9,12 +9,12 @@ beforeEach(function (): void {
 
 it('returns sitemap xml with configured canonical base url', function (): void {
     $defaults = config('faction.default_content');
-    $defaults['seo']['canonicalBaseUrl'] = 'https://lossiniestros.test';
+    $defaults['seo']['canonicalBaseUrl'] = 'https://brandalls94.test';
     SiteSetting::factory()->create(['data' => $defaults]);
 
     $this->get(route('sitemap'))
         ->assertOk()
         ->assertHeader('Content-Type', 'application/xml; charset=utf-8')
-        ->assertSee('<loc>https://lossiniestros.test/</loc>', false)
-        ->assertSee('<loc>https://lossiniestros.test/members</loc>', false);
+        ->assertSee('<loc>https://brandalls94.test/</loc>', false)
+        ->assertSee('<loc>https://brandalls94.test/members</loc>', false);
 });

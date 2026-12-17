@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="public/images/emblem.webp" alt="Emblem No Mercy Mob" width="120">
+<img src="public/images/emblem.webp" alt="Emblem The Brandall's 94th" width="120">
 
-# NO MERCY MOB · Faction Profile
+# THE BRANDALL'S 94TH · Faction Profile
 
 **Website profil faksi untuk GTA SA-MP Roleplay (Vice Side)**, lengkap dengan panel admin.
 
@@ -37,15 +37,16 @@
 
 ### Halaman publik
 
-| Halaman        | Alamat          | Isi                                                        |
-| -------------- | --------------- | ---------------------------------------------------------- |
-| Beranda        | `/`             | Hero, identitas, kisah, high command, territory, rekrutmen |
-| Anggota        | `/members`      | Daftar anggota dengan pencarian dan filter                 |
-| Profil anggota | `/members/{id}` | Biografi, rekan satu divisi, preview link saat dibagikan   |
-| Struktur       | `/structure`    | Divisi dan hierarki rank                                   |
-| Aturan         | `/rules`        | Aturan faksi per kelompok                                  |
-| Galeri         | `/gallery`      | Foto dengan filter kategori                                |
-| SSRP           | `/ssrp`         | Arsip cerita roleplay bergambar beserta chatlog            |
+| Halaman            | Alamat             | Isi                                                        |
+| ------------------ | ------------------ | ---------------------------------------------------------- |
+| Beranda            | `/`                | Hero, identitas, kisah, high command, territory, rekrutmen |
+| Anggota            | `/members`         | Daftar anggota dengan pencarian dan filter                 |
+| Profil anggota     | `/members/{id}`    | Biografi, rekan satu divisi, preview link saat dibagikan   |
+| Struktur           | `/structure`       | Divisi dan hierarki rank                                   |
+| Aturan             | `/rules`           | Aturan faksi per kelompok                                  |
+| Galeri             | `/gallery`         | Foto dengan filter kategori                                |
+| SSRP               | `/ssrp`            | Arsip cerita roleplay bergambar beserta chatlog            |
+| IC Story Generator | `/story-generator` | Biografi karakter IC ditulis AI , hasil Markdown   |
 
 Pengunjung juga bisa **mendaftar online** lewat tombol _Join_.
 
@@ -112,7 +113,7 @@ php artisan key:generate
 Lalu sesuaikan `.env`:
 
 ```env
-APP_NAME="No Mercy Mob"
+APP_NAME="The Brandall's 94th"
 APP_URL=http://localhost:8000
 
 DB_DATABASE=los_siniestros
@@ -151,7 +152,7 @@ Buka `/admin/login`.
 
 | Username | Email                       | Password   |
 | -------- | --------------------------- | ---------- |
-| `admin`  | `admin@lossiniestros.local` | `password` |
+| `admin`  | `admin@brandalls94.local` | `password` |
 
 > [!WARNING]
 > **Ganti password ini sebelum situs online.** Belum ada menu ganti password, jadi lewat terminal:
@@ -159,6 +160,22 @@ Buka `/admin/login`.
 > ```bash
 > php artisan tinker --execute 'App\Models\User::where("name", "admin")->first()->update(["password" => "PasswordBaruYangKuat"]);'
 > ```
+
+### Akun Member
+
+Member login di halaman yang sama (`/admin/login`), lalu diarahkan ke `/profile`. Di sana mereka bisa mengganti nama IC, foto, bio, dan password. Rank, divisi, dan status tetap diatur admin.
+
+| Peran   | Boleh                                                  |
+| ------- | ------------------------------------------------------ |
+| Admin   | Semua halaman admin                                    |
+| Officer | Galeri, SSRP, pelamar rekrutmen, dan profil sendiri    |
+| Member  | Profil sendiri                                         |
+
+Admin mengangkat officer lewat kolom **Akses** di halaman **Members**.
+
+- Buat akun untuk semua member yang belum punya (password tampil **sekali**): `php artisan members:accounts`. `php artisan db:seed` juga menjalankannya.
+- Buat atau reset akun satu member: tombol kunci di halaman admin **Members**.
+- Akun ikut terhapus kalau member dihapus. Setelah full restore, akun dihapus kalau nama member pada ID tersebut berubah.
 
 ---
 
@@ -198,6 +215,24 @@ php artisan faction:restore path/ke/backup.json --media
 ### Notifikasi Discord
 
 Admin → **Konten** → isi _Webhook Discord Notifikasi Pelamar_. Kosongkan untuk mematikan.
+
+---
+
+## 🤖 IC Story Generator
+
+1. Siapkan API key dari gateway AI yang OpenAI-compatible.
+2. Isi `.env`, lalu jalankan `php artisan config:clear`:
+
+```env
+AI_API_KEY=key-anda
+AI_MODEL=minimax/minimax-m4
+# Opsional: gateway OpenAI-compatible lain (mis. 9router)
+AI_API_URL=https://gateway.yupi.ai.id/v1
+```
+
+Tanpa key, halaman tetap terbuka tetapi tombol generate nonaktif. Batas pemakaian: **5 cerita per jam per pengunjung** dan **100 per hari** untuk seluruh situs. Untuk mereset hitungan: `php artisan cache:clear`.
+
+> Pada paket gratis, Google dapat memakai isian untuk meningkatkan produknya. Jangan masukkan data pribadi asli.
 
 ---
 

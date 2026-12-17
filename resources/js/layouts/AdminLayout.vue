@@ -29,6 +29,7 @@ import { index as organizationIndex } from '@/actions/App/Http/Controllers/Admin
 import { index as recruitmentIndex } from '@/actions/App/Http/Controllers/Admin/RecruitmentController';
 import { index as storiesIndex } from '@/actions/App/Http/Controllers/Admin/StoryController';
 import { index as homeIndex } from '@/actions/App/Http/Controllers/HomeController';
+import { show as profile } from '@/actions/App/Http/Controllers/ProfileController';
 import ToastContainer from '@/components/common/ToastContainer.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiSheet from '@/components/ui/UiSheet.vue';
@@ -39,7 +40,7 @@ const toast = useToast();
 
 const sidebarOpen = ref(false);
 
-const navItems = [
+const allNavItems = [
     {
         href: DashboardController.url(),
         label: 'Dashboard',
@@ -63,12 +64,23 @@ const navItems = [
     },
 ] as const;
 
+const officerPages: string[] = [
+    recruitmentIndex.url(),
+    galleryIndex.url(),
+    storiesIndex.url(),
+];
+const navItems = computed(() =>
+    page.props.auth?.user?.role === 'officer'
+        ? allNavItems.filter((item) => officerPages.includes(item.href))
+        : allNavItems,
+);
+
 const currentPath = computed(() => page.url.split('?')[0]);
 const storageMode = computed(() => page.props.auth?.storageMode);
 const currentUser = computed(() => page.props.auth?.user);
 
 const currentTitle = computed(() => {
-    const found = navItems.find((item) =>
+    const found = navItems.value.find((item) =>
         currentPath.value.startsWith(item.href),
     );
     return found?.label ?? 'Admin Dashboard';
@@ -160,6 +172,14 @@ function handleLogout() {
                         currentUser.name
                     }}</span>
                 </p>
+
+                <Link
+                    v-if="page.props.auth?.user?.isMember"
+                    :href="profile.url()"
+                    class="inline-flex w-full items-center justify-center rounded-md border border-white/15 px-3 py-2 text-[11px] tracking-wider text-white/75 uppercase transition hover:border-gold hover:text-gold"
+                >
+                    Profil Saya
+                </Link>
 
                 <Link
                     :href="homeIndex.url()"

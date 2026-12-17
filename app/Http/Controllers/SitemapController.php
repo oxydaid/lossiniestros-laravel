@@ -53,6 +53,11 @@ class SitemapController extends Controller
     <priority>0.5</priority>
   </url>
   <url>
+    <loc>{$baseUrl}/story-generator</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>{$baseUrl}/gallery</loc>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>

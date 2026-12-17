@@ -156,7 +156,7 @@ function handleSave() {
                                 id="seo-site-title"
                                 v-model="seoForm.siteTitle"
                                 type="text"
-                                placeholder="No Mercy Mob — NMM | Vice Side"
+                                placeholder="The Brandall's 94th — TB94 | Vice Side"
                             />
                         </div>
 
@@ -182,7 +182,7 @@ function handleSave() {
                                 id="seo-meta-desc"
                                 v-model="seoForm.metaDescription"
                                 rows="3"
-                                placeholder="Deskripsi singkat tentang No Mercy Mob..."
+                                placeholder="Deskripsi singkat tentang The Brandall's 94th..."
                             />
                         </div>
 
@@ -194,7 +194,7 @@ function handleSave() {
                                 id="seo-keywords"
                                 v-model="seoForm.keywords"
                                 type="text"
-                                placeholder="No Mercy Mob, NMM, GTA SAMP Roleplay, Vice Side"
+                                placeholder="The Brandall's 94th, TB94, GTA SAMP Roleplay, Vice Side"
                             />
                         </div>
 

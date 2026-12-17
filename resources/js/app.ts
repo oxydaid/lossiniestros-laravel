@@ -3,7 +3,7 @@ import { revealDirective } from '@/directives/reveal';
 import type { ThemePalette } from '@/types/content';
 import { applyThemePalette } from '@/utils/theme';
 
-const appName = import.meta.env.VITE_APP_NAME || 'No Mercy Mob';
+const appName = import.meta.env.VITE_APP_NAME || "The Brandall's 94th";
 
 void createInertiaApp({
     title: (title) => (title ? title : appName),

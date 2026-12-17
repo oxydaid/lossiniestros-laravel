@@ -37,7 +37,7 @@ class SeoMetaBuilder
             'canonical' => $canonical,
             'ogTitle' => $ogTitle,
             'ogDescription' => $ogDescription,
-            'ogSiteName' => (string) ($seo['ogSiteName'] ?: ($brand['name'] ?? 'No Mercy Mob')),
+            'ogSiteName' => (string) ($seo['ogSiteName'] ?: ($brand['name'] ?? "The Brandall's 94th")),
             'ogUrl' => $canonical,
             'ogImage' => $ogImage,
             'ogType' => 'website',
@@ -45,8 +45,8 @@ class SeoMetaBuilder
             'jsonLd' => [
                 '@context' => 'https://schema.org',
                 '@type' => 'Organization',
-                'name' => $brand['name'] ?? 'NO MERCY MOB',
-                'alternateName' => $brand['shortName'] ?? 'NMM',
+                'name' => $brand['name'] ?? "THE BRANDALL'S 94TH",
+                'alternateName' => $brand['shortName'] ?? 'TB94',
                 'url' => $canonical,
                 'description' => $description,
                 'sameAs' => $discordUrl !== '' ? [$discordUrl] : [],
@@ -69,7 +69,7 @@ class SeoMetaBuilder
 
         $baseUrl = $this->resolveBaseUrl((string) ($seo['canonicalBaseUrl'] ?? ''));
         $canonical = "{$baseUrl}/members";
-        $brandName = (string) ($brand['name'] ?? 'NO MERCY MOB');
+        $brandName = (string) ($brand['name'] ?? "THE BRANDALL'S 94TH");
 
         return [
             'title' => "Daftar Anggota — {$brandName}",
@@ -130,7 +130,7 @@ class SeoMetaBuilder
         /** @var array<string, mixed> $seo */
         $seo = $content['seo'] ?? [];
         $baseUrl = $this->resolveBaseUrl((string) ($seo['canonicalBaseUrl'] ?? ''));
-        $brandName = (string) ($brand['name'] ?? 'No Mercy Mob');
+        $brandName = (string) ($brand['name'] ?? "The Brandall's 94th");
 
         return [
             'title' => "{$title} — {$brandName}",

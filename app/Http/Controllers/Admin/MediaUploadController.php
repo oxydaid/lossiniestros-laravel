@@ -22,7 +22,7 @@ class MediaUploadController extends Controller
         }
 
         $previousUrl = $request->string('previous_url')->toString();
-        $url = $this->media->store($file, $previousUrl !== '' ? $previousUrl : null);
+        $url = $this->media->store($file, $previousUrl !== '' && $request->user()?->can('admin') ? $previousUrl : null);
 
         return response()->json([
             'url' => $url,

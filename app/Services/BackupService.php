@@ -238,6 +238,10 @@ class BackupService
             'applications' => (new RecruitmentApplication)->getTable(),
         ];
 
+        $accountOwners = DB::table($tables['members'])
+            ->whereIn('id', DB::table('users')->whereNotNull('member_id')->select('member_id'))
+            ->pluck('ic_name', 'id');
+
         $counts = [];
         foreach ($tables as $key => $table) {
             // Query builder, not Eloquent: the model observers would delete the uploads the new rows still use.
@@ -247,6 +251,11 @@ class BackupService
             }
             $counts[$key] = count($rows[$key]);
         }
+
+        // An account stays only if its id still belongs to the same character, never to someone else.
+        $restoredNames = DB::table($tables['members'])->pluck('ic_name', 'id');
+        $stale = $accountOwners->filter(fn (string $name, int $id): bool => $restoredNames->get($id) !== $name)->keys();
+        DB::table('users')->whereIn('member_id', $stale)->delete();
 
         return $counts;
     }

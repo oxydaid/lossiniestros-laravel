@@ -10,6 +10,7 @@ import {
     Layers,
     MapPin,
     Menu,
+    PenLine,
     ScrollText,
     Shield,
     Users,
@@ -25,11 +26,13 @@ import {
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { index as galleryIndex } from '@/actions/App/Http/Controllers/GalleryController';
 import { index as homeIndex } from '@/actions/App/Http/Controllers/HomeController';
+import { show as icStory } from '@/actions/App/Http/Controllers/IcStoryController';
 import { index as membersIndex } from '@/actions/App/Http/Controllers/MemberDirectoryController';
 import {
     rules as rulesPage,
     structure as structurePage,
 } from '@/actions/App/Http/Controllers/OrganizationPageController';
+import { show as profile } from '@/actions/App/Http/Controllers/ProfileController';
 import { index as storiesIndex } from '@/actions/App/Http/Controllers/StoryController';
 import UiSheet from '@/components/ui/UiSheet.vue';
 import { useJoinModal } from '@/composables/useJoinModal';
@@ -40,6 +43,7 @@ const mobileOpen = ref(false);
 const isScrolled = ref(false);
 
 const brand = computed(() => page.props.site.brand);
+const isMember = computed(() => page.props.auth?.user?.isMember ?? false);
 const currentPath = computed(() => page.url.split('?')[0].split('#')[0]);
 const isHome = computed(() => currentPath.value === homeIndex.url());
 
@@ -77,6 +81,7 @@ const pageGroups = [
                 label: 'SSRP Stories',
                 icon: BookImage,
             },
+            { href: icStory.url(), label: 'IC Story Generator', icon: PenLine },
         ],
     },
 ] as const;
@@ -177,11 +182,11 @@ function handleJoinClick() {
                 :aria-label="`${brand.name} Home`"
             >
                 <img
-                    src="/images/nmm.webp"
+                    src="/images/logo-text.webp"
                     :alt="brand.name"
-                    width="640"
-                    height="98"
-                    class="h-5 w-auto drop-shadow-[0_2px_8px_rgba(0,0,0,0.75)] sm:h-6 lg:h-7"
+                    width="1366"
+                    height="550"
+                    class="h-10 w-auto drop-shadow-[0_2px_8px_rgba(0,0,0,0.75)] sm:h-12 lg:h-14"
                 />
             </Link>
 
@@ -270,6 +275,13 @@ function handleJoinClick() {
             </div>
 
             <div class="flex shrink-0 items-center gap-2.5">
+                <Link
+                    v-if="isMember"
+                    :href="profile.url()"
+                    class="hidden text-[10px] tracking-[.18em] whitespace-nowrap text-white/70 uppercase transition hover:text-gold md:inline-flex"
+                >
+                    Profil Saya
+                </Link>
                 <button
                     type="button"
                     class="hidden cursor-pointer border border-gold/60 px-4 py-2 text-[10px] tracking-[.18em] whitespace-nowrap text-gold uppercase transition hover:bg-gold hover:text-dark sm:inline-flex"
@@ -297,11 +309,11 @@ function handleJoinClick() {
                 class="flex h-16 items-center justify-between border-b border-white/10 px-5"
             >
                 <img
-                    src="/images/nmm.webp"
+                    src="/images/logo-text.webp"
                     :alt="brand.name"
-                    width="640"
-                    height="98"
-                    class="h-6 w-auto"
+                    width="1366"
+                    height="550"
+                    class="h-10 w-auto"
                 />
 
                 <button
@@ -341,6 +353,14 @@ function handleJoinClick() {
                     />
                     <span>{{ item.label }}</span>
                 </a>
+                <Link
+                    v-if="isMember"
+                    :href="profile.url()"
+                    class="flex items-center gap-3 rounded-md px-3 py-2.5 transition hover:bg-white/5 hover:text-gold"
+                >
+                    <Users class="h-4 w-4 text-gold" aria-hidden="true" />
+                    <span>Profil Saya</span>
+                </Link>
                 <template v-for="group in pageGroups" :key="group.label">
                     <p
                         class="px-3 pt-4 pb-1 text-[9px] tracking-[.3em] text-white/35"

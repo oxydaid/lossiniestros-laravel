@@ -35,7 +35,7 @@ describe('login and logout', function (): void {
     it('authenticates with username or email and logs out cleanly', function (): void {
         $user = User::factory()->create([
             'name' => 'elpatron',
-            'email' => 'elpatron@lossiniestros.test',
+            'email' => 'elpatron@brandalls94.test',
             'password' => Hash::make('secret-pass-123'),
         ]);
 
@@ -67,7 +67,7 @@ describe('login and logout', function (): void {
             'login' => 'admin',
             'password' => 'wrong-password',
         ])->assertSessionHasErrors([
-            'login' => 'Username/email atau password admin salah.',
+            'login' => 'Username/email atau password salah.',
         ]);
 
         $this->assertGuest();
@@ -98,7 +98,7 @@ describe('login and logout', function (): void {
         $this->seed(DatabaseSeeder::class);
 
         $this->post(route('admin.login.store'), [
-            'login' => 'admin@lossiniestros.local',
+            'login' => 'admin@brandalls94.local',
             'password' => 'password',
         ])->assertRedirect(route('admin.dashboard'));
 

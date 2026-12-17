@@ -15,7 +15,11 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->redirectGuestsTo(fn (): string => route('login'));
-        $middleware->redirectUsersTo(fn (): string => route('admin.dashboard'));
+        $middleware->redirectUsersTo(fn (Request $request): string => route(
+            $request->user()?->role === 'admin' ? 'admin.dashboard' : 'profile.show'
+        ));
+        // A password reset signs that account out everywhere else.
+        $middleware->authenticateSessions();
 
         $middleware->web(append: [
             HandleInertiaRequests::class,

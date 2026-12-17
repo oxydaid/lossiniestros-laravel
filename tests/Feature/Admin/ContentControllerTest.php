@@ -47,8 +47,8 @@ it('updates site content, preserves untouched sections, and deletes orphaned man
     $this->actingAs($admin)
         ->put(route('admin.content.update'), [
             'brand' => [
-                'shortName' => 'LST',
-                'name' => 'LOS SINIESTROS UPDATED',
+                'shortName' => 'TB94',
+                'name' => "THE BRANDALL'S 94TH UPDATED",
                 'tagline' => 'Mexican Cartel',
                 'logoUrl' => $logoUrl,
                 'navJoinText' => 'Join Now',
@@ -61,8 +61,8 @@ it('updates site content, preserves untouched sections, and deletes orphaned man
     $this->actingAs($admin)
         ->put(route('admin.content.update'), [
             'brand' => [
-                'shortName' => 'LST',
-                'name' => 'LOS SINIESTROS',
+                'shortName' => 'TB94',
+                'name' => "THE BRANDALL'S 94TH",
                 'tagline' => 'Mexican Cartel',
                 'logoUrl' => '/images/logo-lst.webp',
                 'navJoinText' => 'Join The Family',
@@ -72,6 +72,6 @@ it('updates site content, preserves untouched sections, and deletes orphaned man
 
     Storage::disk('public')->assertMissing("uploads/{$logoFilename}");
     $stored = SiteSetting::query()->findOrFail('main');
-    expect($stored->data['brand']['name'])->toBe('LOS SINIESTROS')
+    expect($stored->data['brand']['name'])->toBe("THE BRANDALL'S 94TH")
         ->and($stored->data['seo'])->not->toBeEmpty();
 });

@@ -3,6 +3,7 @@
 namespace App\Observers;
 
 use App\Models\Member;
+use App\Models\User;
 use App\Services\MediaStorageService;
 use App\Services\OrganizationLookupService;
 use App\Services\SiteContentService;
@@ -35,6 +36,7 @@ class MemberObserver
 
     public function deleted(Member $member): void
     {
+        User::query()->where('member_id', $member->id)->delete();
         $this->media->deleteUnusedImage($member->avatar_url);
         $this->siteContent->forgetHighCommandCache();
         $this->lookups->forgetMemberDivisionsCache();

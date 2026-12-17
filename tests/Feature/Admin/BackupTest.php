@@ -29,10 +29,10 @@ function vercelBackup(): array
     return [
         'schemaVersion' => 1,
         'exportedAt' => '2026-12-13T10:00:00.000Z',
-        'sourceBrand' => 'LOS SINIESTROS',
+        'sourceBrand' => "THE BRANDALL'S 94TH",
         'data' => [
             'siteContent' => [
-                'brand' => ['name' => 'LOS SINIESTROS', 'shortName' => 'LST', 'logoUrl' => $blob],
+                'brand' => ['name' => "THE BRANDALL'S 94TH", 'shortName' => 'TB94', 'logoUrl' => $blob],
                 'identity' => ['eyebrow' => 'Identitas dari backup'],
                 'theme' => ['gold' => '#ff0000'],
                 'unknownSection' => ['x' => 1],

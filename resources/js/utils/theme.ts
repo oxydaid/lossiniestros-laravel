@@ -19,9 +19,9 @@ export interface ThemePreset {
 
 export const THEME_PRESETS: ThemePreset[] = [
     {
-        id: 'no-mercy-red',
-        name: 'No Mercy Red (Default)',
-        description: 'Merah darah di atas hitam, sesuai emblem No Mercy Mob.',
+        id: 'brandall-red',
+        name: 'Brandall Red (Default)',
+        description: "Merah darah di atas hitam, sesuai emblem The Brandall's 94th.",
         palette: { ...DEFAULT_THEME_PALETTE },
     },
     {

@@ -28,6 +28,12 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    'ai' => [
+        'url' => env('AI_API_URL', 'https://gateway.yupi.ai.id/v1'),
+        'key' => env('AI_API_KEY'),
+        'model' => env('AI_MODEL', 'minimax/minimax-m4'),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

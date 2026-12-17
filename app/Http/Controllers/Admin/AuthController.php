@@ -42,11 +42,20 @@ class AuthController extends Controller
 
         if (! Auth::attempt($credentials, $request->boolean('remember'))) {
             throw ValidationException::withMessages([
-                'login' => 'Username/email atau password admin salah.',
+                'login' => 'Username/email atau password salah.',
             ]);
         }
 
         $request->session()->regenerate();
+
+        if ($request->user()?->role !== 'admin') {
+            $request->session()->forget('url.intended');
+
+            return redirect()->route('profile.show')->with('toast', [
+                'type' => 'success',
+                'message' => 'Berhasil masuk. Silakan atur profil Anda.',
+            ]);
+        }
 
         return redirect()->intended(route('admin.dashboard'))->with('toast', [
             'type' => 'success',
@@ -62,7 +71,7 @@ class AuthController extends Controller
 
         return redirect()->route('login')->with('toast', [
             'type' => 'info',
-            'message' => 'Anda telah keluar dari Admin Dashboard.',
+            'message' => 'Anda telah keluar.',
         ]);
     }
 }

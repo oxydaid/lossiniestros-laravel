@@ -157,13 +157,13 @@ class OrganizationSeeder extends Seeder
                     'bio' => '> *Kekerasan konyol di jalanan hanyalah kebodohan yang merusak margin keuntungan.*
 
 ## Akar Sindikat & Arsitek Bisnis
-Berbeda dari figur jalanan yang tumbuh dari kemiskinan, **Tommy** dibentuk oleh dinginnya persaingan sindikat elit di pedalaman Sonora, Meksiko. Sebagai salah satu pilar utama **High Command** Los Siniestros yang selalu tampil rapi berbalut jas berkelas, ia mengutamakan kendali dan efisiensi di atas bentrokan fisik:
+Berbeda dari figur jalanan yang tumbuh dari kemiskinan, **Tommy** dibentuk oleh dinginnya persaingan sindikat elit di pedalaman Sonora, Meksiko. Sebagai salah satu pilar utama **High Command** The Brandall\'s 94th yang selalu tampil rapi berbalut jas berkelas, ia mengutamakan kendali dan efisiensi di atas bentrokan fisik:
 
 - **Filosofi Dingin:** Mengandalkan kejeniusan finansial, diplomasi berkelas, dan perhitungan matang sebagai senjata utama.
 - **Arsitek Kedok Legal:** Memutar modal bawah tanah ke dalam bisnis logistik, investasi properti, serta jaringan impor-ekspor.
 
 ## Relokasi Taktis ke Vice Side
-Ketika situasi politik memanas dan perang antar-faksi pecah di Sonora, Tommy bersama pimpinan puncak merancang relokasi taktis secara matang. Membawa sisa aset besar, modal finansial siap putar, serta armada operasional, ia memimpin ekspansi **Los Siniestros** menuju **Vice Side** dan mengakuisisi sebuah mansion suburban terisolasi yang dekat dengan akses tol utama.
+Ketika situasi politik memanas dan perang antar-faksi pecah di Sonora, Tommy bersama pimpinan puncak merancang relokasi taktis secara matang. Membawa sisa aset besar, modal finansial siap putar, serta armada operasional, ia memimpin ekspansi **The Brandall\'s 94th** menuju **Vice Side** dan mengakuisisi sebuah mansion suburban terisolasi yang dekat dengan akses tol utama.
 
 ## Dua Wajah di Balik Mansion
 Dari balik pintu mansion megah tersebut, Tommy menjalankan peran ganda dengan presisi:

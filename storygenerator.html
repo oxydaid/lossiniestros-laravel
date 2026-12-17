@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Brandall's 94th — Gangster Story Generator</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Oswald -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Oswald', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            gold: '#D4A853',
+                            goldHover: '#E5BC68',
+                            dark: '#0C0B0A',
+                            card: '#141311',
+                            border: '#2A2622',
+                            crimson: '#9E2A2B'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0C0B0A;
+            color: #EAE5DC;
+            background-image: radial-gradient(circle at 50% 0%, #1F1B16 0%, #0C0B0A 60%);
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #141311;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2A2622;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #D4A853;
+        }
+        .prose-dossier h2 {
+            font-family: 'Oswald', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #D4A853;
+            font-size: 1.15rem;
+            margin-top: 1.25rem;
+            margin-bottom: 0.5rem;
+            border-bottom: 1px solid #2A2622;
+            padding-bottom: 0.25rem;
+        }
+        .prose-dossier blockquote {
+            border-left: 3px solid #D4A853;
+            padding-left: 1rem;
+            margin: 0.75rem 0 1.25rem 0;
+            font-style: italic;
+            color: #F5EEDB;
+            background: rgba(212, 168, 83, 0.06);
+            padding-top: 0.5rem;
+            padding-bottom: 0.5rem;
+            border-radius: 0 0.5rem 0.5rem 0;
+        }
+        .prose-dossier ul {
+            list-style-type: disc;
+            padding-left: 1.25rem;
+            margin: 0.5rem 0 1rem 0;
+        }
+        .prose-dossier li {
+            margin-bottom: 0.35rem;
+            color: #D1CBC0;
+        }
+        .prose-dossier p {
+            margin-bottom: 0.75rem;
+            line-height: 1.65;
+            color: #D1CBC0;
+        }
+        .prose-dossier strong {
+            color: #FFFFFF;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-brand-gold selection:text-black">
+
+    <!-- Header -->
+    <header class="border-b border-brand-border bg-brand-dark/80 backdrop-blur-md sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+                <div class="flex items-center gap-2">
+                    <span class="inline-block w-2 h-2 rounded-full bg-brand-crimson animate-pulse"></span>
+                    <span class="text-xs font-semibold tracking-widest text-brand-gold uppercase">The Brandall's 94th • Vice Side Turf</span>
+                </div>
+                <h1 class="font-display text-2xl sm:text-3xl font-bold tracking-wide text-white mt-0.5">
+                    DOSSIER STORY GENERATOR
+                </h1>
+            </div>
+            <div class="flex items-center gap-2">
+                <button id="btnLoadExample" type="button" class="text-xs sm:text-sm px-3.5 py-2 rounded-lg border border-brand-border bg-brand-card hover:border-brand-gold/60 text-neutral-300 hover:text-white transition cursor-pointer">
+                    Isi Contoh
+                </button>
+                <button id="btnReset" type="button" class="text-xs sm:text-sm px-3.5 py-2 rounded-lg border border-brand-border bg-brand-card hover:border-red-500/60 text-neutral-400 hover:text-red-400 transition cursor-pointer">
+                    Reset
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <!-- Toast Notification (Replacement for alert) -->
+        <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+            <div class="bg-brand-card border border-brand-gold text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 text-sm font-medium">
+                <svg class="w-4 h-4 text-brand-gold shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                </svg>
+                <span id="toastMessage">Berhasil disalin ke clipboard!</span>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- Left Column: Input Form -->
+            <section class="lg:col-span-6 bg-brand-card border border-brand-border rounded-2xl p-5 sm:p-6 shadow-xl">
+                <div class="flex items-center justify-between mb-5 pb-3 border-b border-brand-border">
+                    <h2 class="font-display text-xl tracking-wide text-brand-gold uppercase">1. Data Karakter IC</h2>
+                    <span class="text-xs text-neutral-500">Sudut Pandang Orang Ketiga</span>
+                </div>
+
+                <!-- Mode Switcher -->
+                <div class="grid grid-cols-2 gap-2 p-1 bg-brand-dark rounded-xl border border-brand-border mb-5">
+                    <button id="tabGuided" type="button" class="py-2 px-3 rounded-lg text-xs sm:text-sm font-medium transition bg-brand-gold text-black cursor-pointer">
+                        Mode Formulir
+                    </button>
+                    <button id="tabRaw" type="button" class="py-2 px-3 rounded-lg text-xs sm:text-sm font-medium transition text-neutral-400 hover:text-white cursor-pointer">
+                        Rapikan Draf Kasar
+                    </button>
+                </div>
+
+                <!-- Guided Form -->
+                <form id="storyForm" class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-medium text-neutral-300 uppercase tracking-wider mb-1.5">Nama Lengkap IC *</label>
+                            <input id="charName" type="text" placeholder="Contoh: Diego Vance" class="w-full px-3.5 py-2.5 rounded-xl bg-brand-dark border border-brand-border focus:border-brand-gold focus:outline-none text-sm text-white placeholder-neutral-600 transition">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-neutral-300 uppercase tracking-wider mb-1.5">Julukan / Alias Jalanan</label>
+                            <input id="charAlias" type="text" placeholder="Contoh: El Diablo / Lil V" class="w-full px-3.5 py-2.5 rounded-xl bg-brand-dark border border-brand-border focus:border-brand-gold focus:outline-none text-sm text-white placeholder-neutral-600 transition">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-medium text-neutral-300 uppercase tracking-wider mb-1.5">Kota / Kawasan Asal</label>
+                            <input id="charOrigin" type="text" placeholder="Contoh: Los Santos / Kawasan Kumuh" class="w-full px-3.5 py-2.5 rounded-xl bg-brand-dark border border-brand-border focus:border-brand-gold focus:outline-none text-sm text-white placeholder-neutral-600 transition">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-neutral-300 uppercase tracking-wider mb-1.5">Gaya Bahasa (*Vibe*)</label>
+                            <select id="charVibe" class="w-full px-3.5 py-2.5 rounded-xl bg-brand-dark border border-brand-border focus:border-brand-gold focus:outline-none text-sm text-white transition">
+                                <option value="raw">Raw Street (Keras & Jalanan)</option>
+                                <option value="cold">Cold & Silent (Dingin & Misterius)</option>
+                                <option value="og">Old School OG (Loyal & Kehormatan)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-neutral-300 uppercase tracking-wider mb-1.5">Quote / Prinsip Hidup Karakter</label>
+                        <input id="charQuote" type="text" placeholder="Kosongkan jika ingin dibuatkan otomatis sesuai gaya bahasa..." class="w-full px-3.5 py-2.5 rounded-xl bg-brand-dark border border-brand-border focus:border-brand-gold focus:outline-none text-sm text-white placeholder-neutral-600 transition">
+                    </div>
+
+                    <div id="guidedFields" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-medium text-neutral-300 uppercase tracking-wider mb-1.5">Latar Belakang & Masa Kecil *</label>
+                            <textarea id="charBg" rows="3" placeholder="Ceritakan singkat asal keluarga, lingkungan tumbuh, atau masa lalu karakter..." class="w-full px-3.5 py-2.5 rounded-xl bg-brand-dark border border-brand-border focus:border-brand-gold focus:outline-none text-sm text-white placeholder-neutral-600 transition resize-y"></textarea>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-medium text-neutral-300 uppercase tracking-wider mb-1.5">Titik Balik / Masalah Besar</label>
+                            <textarea id="charTurning" rows="2" placeholder="Apa kejadian yang membuat ia masuk ke dunia gelap? (dikhianati, dibuang, kehilangan orang tua, dll)" class="w-full px-3.5 py-2.5 rounded-xl bg-brand-dark border border-brand-border focus:border-brand-gold focus:outline-none text-sm text-white placeholder-neutral-600 transition resize-y"></textarea>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-medium text-neutral-300 uppercase tracking-wider mb-1.5">3 Karakteristik / Ciri Khas (Pisahkan dengan koma)</label>
+                            <input id="charTraits" type="text" placeholder="Contoh: Pendiam dan observatif, Tato naga di leher, Setia kawan" class="w-full px-3.5 py-2.5 rounded-xl bg-brand-dark border border-brand-border focus:border-brand-gold focus:outline-none text-sm text-white placeholder-neutral-600 transition">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-medium text-neutral-300 uppercase tracking-wider mb-1.5">Tujuan / Peran di The Brandall's 94th</label>
+                            <textarea id="charGoal" rows="2" placeholder="Kenapa bergabung ke geng dan apa tujuannya sekarang di Vice Side?" class="w-full px-3.5 py-2.5 rounded-xl bg-brand-dark border border-brand-border focus:border-brand-gold focus:outline-none text-sm text-white placeholder-neutral-600 transition resize-y"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Raw Draft Field (Hidden by default) -->
+                    <div id="rawFields" class="hidden space-y-3">
+                        <div class="p-3 rounded-xl bg-brand-gold/10 border border-brand-gold/20 text-xs text-brand-gold">
+                            Tempelkan draf cerita bebas dari member (gunakan enter untuk memisahkan paragraf). Generator akan otomatis merapikannya menjadi format dossier Markdown dengan *heading*, *quote*, dan *bullet list*.
+                        </div>
+                        <textarea id="rawDraft" rows="8" placeholder="Tempelkan cerita kasar di sini...&#10;&#10;Paragraf pertama tentang masa kecil...&#10;&#10;Paragraf kedua tentang masalah atau titik balik...&#10;&#10;Paragraf ketiga tentang masuk ke The Brandall's 94th..." class="w-full px-3.5 py-2.5 rounded-xl bg-brand-dark border border-brand-border focus:border-brand-gold focus:outline-none text-sm text-white placeholder-neutral-600 transition resize-y"></textarea>
+                    </div>
+
+                    <button id="btnGenerate" type="submit" class="w-full py-3.5 px-4 rounded-xl bg-brand-gold hover:bg-brand-goldHover text-black font-display font-bold tracking-wider text-base uppercase shadow-lg shadow-brand-gold/15 transition transform active:scale-[0.99] cursor-pointer">
+                        Generate Dossier Markdown
+                    </button>
+                </form>
+            </section>
+
+            <!-- Right Column: Output Preview & Markdown -->
+            <section class="lg:col-span-6 bg-brand-card border border-brand-border rounded-2xl p-5 sm:p-6 shadow-xl flex flex-col">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-brand-border">
+                    <h2 class="font-display text-xl tracking-wide text-brand-gold uppercase">2. Hasil Dossier</h2>
+                    <div class="flex items-center gap-2">
+                        <button id="viewPreview" type="button" class="text-xs px-3 py-1.5 rounded-lg bg-brand-dark border border-brand-gold text-brand-gold font-medium cursor-pointer transition">
+                            Preview
+                        </button>
+                        <button id="viewMarkdown" type="button" class="text-xs px-3 py-1.5 rounded-lg bg-brand-dark border border-brand-border text-neutral-400 hover:text-white font-medium cursor-pointer transition">
+                            Raw Markdown
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Preview Area -->
+                <div id="outputPreview" class="prose-dossier bg-brand-dark border border-brand-border rounded-xl p-5 min-h-[380px] max-h-[560px] overflow-y-auto text-sm">
+                    <p class="text-neutral-500 italic text-center mt-24">
+                        Isi data karakter di sebelah kiri lalu klik <strong class="text-brand-gold">Generate Dossier Markdown</strong> untuk melihat hasilnya di sini.
+                    </p>
+                </div>
+
+                <!-- Raw Markdown Area -->
+                <textarea id="outputMarkdown" readonly class="hidden w-full bg-brand-dark border border-brand-border rounded-xl p-4 min-h-[380px] max-h-[560px] font-mono text-xs sm:text-sm text-neutral-200 leading-relaxed focus:outline-none focus:border-brand-gold resize-y"></textarea>
+
+                <!-- Action Buttons -->
+                <div class="mt-4 flex flex-col sm:flex-row gap-3">
+                    <button id="btnCopy" type="button" disabled class="flex-1 py-3 px-4 rounded-xl bg-white/10 hover:bg-white/15 disabled:opacity-40 disabled:cursor-not-allowed text-white font-medium text-sm flex items-center justify-center gap-2 transition cursor-pointer border border-brand-border">
+                        <svg class="w-4 h-4 text-brand-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                        </svg>
+                        Salin Markdown
+                    </button>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script>
+        (function () {
+            // State
+            let currentMode = 'guided'; // 'guided' or 'raw'
+            let lastMarkdown = '';
+
+            // Elements
+            const tabGuided = document.getElementById('tabGuided');
+            const tabRaw = document.getElementById('tabRaw');
+            const guidedFields = document.getElementById('guidedFields');
+            const rawFields = document.getElementById('rawFields');
+            const storyForm = document.getElementById('storyForm');
+            const btnLoadExample = document.getElementById('btnLoadExample');
+            const btnReset = document.getElementById('btnReset');
+            const viewPreview = document.getElementById('viewPreview');
+            const viewMarkdown = document.getElementById('viewMarkdown');
+            const outputPreview = document.getElementById('outputPreview');
+            const outputMarkdown = document.getElementById('outputMarkdown');
+            const btnCopy = document.getElementById('btnCopy');
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toastMessage');
+
+            // Default quotes per vibe
+            const defaultQuotes = {
+                raw: [
+                    "Di jalanan ini, nama baik tidak dibeli—melainkan dijaga dengan nyali dan darah.",
+                    "Lahir dari kerasnya aspal, bertahan karena loyalitas tanpa batas.",
+                    "Tidak ada ruang bagi pengkhianat di blok ini. Sekali melangkah bersama, selamanya saudara."
+                ],
+                cold: [
+                    "Diam adalah senjata paling tenang; saat ia mulai bergerak, semuanya sudah terlambat.",
+                    "Di balik tatapan tenang, selalu ada perhitungan matang untuk menghabisi siapa pun yang mengusik.",
+                    "Tidak banyak bicara, tapi jejaknya selalu diingat di setiap sudut jalanan."
+                ],
+                og: [
+                    "Uang bisa dicari dan wilayah bisa direbut, tapi kehormatan dan keluarga adalah harga mati.",
+                    "Kami berdiri paling depan saat saudara dalam bahaya—tanpa ragu dan tanpa mundur.",
+                    "Jalanan mendidik kami untuk keras, namun persaudaraan membuat kami bertahan."
+                ]
+            };
+
+            function showToast(msg) {
+                toastMessage.textContent = msg;
+                toast.classList.remove('translate-y-20', 'opacity-0');
+                setTimeout(() => {
+                    toast.classList.add('translate-y-20', 'opacity-0');
+                }, 2600);
+            }
+
+            // Switch Mode Tabs
+            tabGuided.addEventListener('click', () => {
+                currentMode = 'guided';
+                tabGuided.className = 'py-2 px-3 rounded-lg text-xs sm:text-sm font-medium transition bg-brand-gold text-black cursor-pointer';
+                tabRaw.className = 'py-2 px-3 rounded-lg text-xs sm:text-sm font-medium transition text-neutral-400 hover:text-white cursor-pointer';
+                guidedFields.classList.remove('hidden');
+                rawFields.classList.add('hidden');
+            });
+
+            tabRaw.addEventListener('click', () => {
+                currentMode = 'raw';
+                tabRaw.className = 'py-2 px-3 rounded-lg text-xs sm:text-sm font-medium transition bg-brand-gold text-black cursor-pointer';
+                tabGuided.className = 'py-2 px-3 rounded-lg text-xs sm:text-sm font-medium transition text-neutral-400 hover:text-white cursor-pointer';
+                rawFields.classList.remove('hidden');
+                guidedFields.classList.add('hidden');
+            });
+
+            // Switch Output View
+            viewPreview.addEventListener('click', () => {
+                outputPreview.classList.remove('hidden');
+                outputMarkdown.classList.add('hidden');
+                viewPreview.className = 'text-xs px-3 py-1.5 rounded-lg bg-brand-dark border border-brand-gold text-brand-gold font-medium cursor-pointer transition';
+                viewMarkdown.className = 'text-xs px-3 py-1.5 rounded-lg bg-brand-dark border border-brand-border text-neutral-400 hover:text-white font-medium cursor-pointer transition';
+            });
+
+            viewMarkdown.addEventListener('click', () => {
+                outputMarkdown.classList.remove('hidden');
+                outputPreview.classList.add('hidden');
+                viewMarkdown.className = 'text-xs px-3 py-1.5 rounded-lg bg-brand-dark border border-brand-gold text-brand-gold font-medium cursor-pointer transition';
+                viewPreview.className = 'text-xs px-3 py-1.5 rounded-lg bg-brand-dark border border-brand-border text-neutral-400 hover:text-white font-medium cursor-pointer transition';
+            });
+
+            // Simple safe Markdown to HTML renderer for dossier preview
+            function renderMarkdown(md) {
+                const escapeHtml = (str) =>
+                    str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+                const lines = md.split('\n');
+                let html = '';
+                let inList = false;
+
+                for (let rawLine of lines) {
+                    const line = rawLine.trim();
+                    if (!line) {
+                        if (inList) {
+                            html += '</ul>';
+                            inList = false;
+                        }
+                        continue;
+                    }
+
+                    let processed = escapeHtml(line)
+                        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+                        .replace(/\*(.+?)\*/g, '<em>$1</em>');
+
+                    if (line.startsWith('> ')) {
+                        if (inList) { html += '</ul>'; inList = false; }
+                        html += `<blockquote>${processed.substring(2)}</blockquote>`;
+                    } else if (line.startsWith('## ')) {
+                        if (inList) { html += '</ul>'; inList = false; }
+                        html += `<h2>${processed.substring(3)}</h2>`;
+                    } else if (line.startsWith('- ') || line.startsWith('* ')) {
+                        if (!inList) {
+                            html += '<ul>';
+                            inList = true;
+                        }
+                        html += `<li>${processed.substring(2)}</li>`;
+                    } else {
+                        if (inList) { html += '</ul>'; inList = false; }
+                        html += `<p>${processed}</p>`;
+                    }
+                }
+                if (inList) html += '</ul>';
+                return html;
+            }
+
+            // Build Markdown from Guided Form
+            function buildGuidedMarkdown() {
+                const name = document.getElementById('charName').value.trim();
+                const alias = document.getElementById('charAlias').value.trim();
+                const origin = document.getElementById('charOrigin').value.trim() || 'kawasan keras pinggiran kota';
+                const vibe = document.getElementById('charVibe').value;
+                const customQuote = document.getElementById('charQuote').value.trim();
+                const bg = document.getElementById('charBg').value.trim();
+                const turning = document.getElementById('charTurning').value.trim();
+                const traitsRaw = document.getElementById('charTraits').value.trim();
+                const goal = document.getElementById('charGoal').value.trim();
+
+                if (!name) {
+                    showToast('Nama lengkap IC wajib diisi!');
+                    return null;
+                }
+
+                const quoteList = defaultQuotes[vibe];
+                const quote = customQuote || quoteList[Math.floor(Math.random() * quoteList.length)];
+                const displayName = alias ? `**${name}** (*${alias}*)` : `**${name}**`;
+
+                let md = `> *"${quote}"*\n\n`;
+                md += `## Akar Jalanan & Masa Lalu\n`;
+                if (bg) {
+                    md += `${bg}\n\n`;
+                } else {
+                    md += `Tumbuh besar di tengah kerasnya ${origin}, ${displayName} sudah sejak dini mengenal bahwa hidup di jalanan tidak pernah memberi ruang bagi mereka yang lemah.\n\n`;
+                }
+
+                if (turning) {
+                    md += `## Titik Balik\n`;
+                    md += `${turning}\n\n`;
+                }
+
+                if (traitsRaw) {
+                    const traits = traitsRaw.split(',').map(t => t.trim()).filter(Boolean);
+                    if (traits.length > 0) {
+                        md += `## Karakter & Ciri Khas\n`;
+                        md += `Kerasnya lingkungan jalanan membentuk identitas ${alias ? alias : name} di mata kawan maupun lawan:\n\n`;
+                        traits.forEach((trait, idx) => {
+                            const labels = ['Pembawaan', 'Ciri Ikonik', 'Prinsip Jalanan', 'Keahlian'];
+                            const label = labels[idx] || 'Karakteristik';
+                            md += `- **${label}:** ${trait}\n`;
+                        });
+                        md += `\n`;
+                    }
+                }
+
+                md += `## Berdiri di Blok The Brandall's 94th\n`;
+                if (goal) {
+                    md += `${goal}\n`;
+                } else {
+                    md += `Kini ${displayName} memilih berdiri di bawah bendera **The Brandall's 94th** di **Vice Side**. Baginya, blok ini bukan sekadar tempat berlindung, melainkan keluarga yang harus dijaga kehormatannya dengan loyalitas penuh.\n`;
+                }
+
+                return md.trim();
+            }
+
+            // Build Markdown from Raw Draft
+            function buildRawMarkdown() {
+                const name = document.getElementById('charName').value.trim();
+                const alias = document.getElementById('charAlias').value.trim();
+                const vibe = document.getElementById('charVibe').value;
+                const customQuote = document.getElementById('charQuote').value.trim();
+                const rawText = document.getElementById('rawDraft').value.trim();
+
+                if (!rawText) {
+                    showToast('Tempelkan draf cerita kasar terlebih dahulu!');
+                    return null;
+                }
+
+                const quoteList = defaultQuotes[vibe];
+                const quote = customQuote || quoteList[Math.floor(Math.random() * quoteList.length)];
+                const paragraphs = rawText.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
+
+                const sectionTitles = [
+                    'Akar Jalanan & Latar Belakang',
+                    'Titik Balik & Konflik',
+                    'Langkah di Dunia Bawah',
+                    'Ambisi & Peran Saat Ini'
+                ];
+
+                let md = `> *"${quote}"*\n\n`;
+                paragraphs.forEach((para, idx) => {
+                    const heading = sectionTitles[idx] || `Catatan Tambahan ${idx + 1}`;
+                    let formattedPara = para;
+                    if (name && idx === 0 && !para.includes(`**${name}**`)) {
+                        const re = new RegExp(`\\b${name}\\b`, 'i');
+                        if (re.test(formattedPara)) {
+                            formattedPara = formattedPara.replace(re, `**${name}**`);
+                        } else if (alias) {
+                            md += `## ${heading}\n`;
+                            md += `Dikenal dengan nama **${name}** (*${alias}*), ${formattedPara}\n\n`;
+                            return;
+                        }
+                    }
+                    md += `## ${heading}\n${formattedPara}\n\n`;
+                });
+
+                return md.trim();
+            }
+
+            // Handle Submit
+            storyForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const result = currentMode === 'guided' ? buildGuidedMarkdown() : buildRawMarkdown();
+                if (!result) return;
+
+                lastMarkdown = result;
+                outputMarkdown.value = result;
+                outputPreview.innerHTML = renderMarkdown(result);
+                btnCopy.disabled = false;
+                showToast('Dossier Markdown berhasil dibuat!');
+            });
+
+            // Copy Markdown using execCommand (iframe-safe)
+            btnCopy.addEventListener('click', () => {
+                if (!lastMarkdown) return;
+                const tempTextarea = document.createElement('textarea');
+                tempTextarea.value = lastMarkdown;
+                tempTextarea.style.position = 'fixed';
+                tempTextarea.style.opacity = '0';
+                document.body.appendChild(tempTextarea);
+                tempTextarea.select();
+                try {
+                    document.execCommand('copy');
+                    showToast('Markdown berhasil disalin ke clipboard!');
+                } catch (err) {
+                    showToast('Gagal menyalin otomatis. Silakan salin dari tab Raw Markdown.');
+                }
+                document.body.removeChild(tempTextarea);
+            });
+
+            // Load Example Data
+            btnLoadExample.addEventListener('click', () => {
+                document.getElementById('charName').value = 'Mateo Reyes';
+                document.getElementById('charAlias').value = 'El Cuervo';
+                document.getElementById('charOrigin').value = 'El Corona, pinggiran selatan';
+                document.getElementById('charVibe').value = 'raw';
+                document.getElementById('charQuote').value = 'Kalau lu datang ke blok ini cari masalah, pastiin lu siap pulang bawa nama doang.';
+                document.getElementById('charBg').value = 'Lahir dan besar di gang sempit El Corona, Mateo Reyes sudah terbiasa tidur ditemani suara sirine dan bentrokan antar-set. Orang tuanya bekerja serabutan hanya untuk cukup makan sehari, memaksa Mateo turun ke jalan sejak usia belasan tahun demi bertahan hidup.';
+                document.getElementById('charTurning').value = 'Sebuah pengkhianatan dari teman sekampung membuat Mateo sempat mendekam di sel tahanan selama dua tahun. Saat bebas, tidak ada satu pun yang menyambutnya—kecuali kesadaran bahwa satu-satunya keluarga sejati di kota ini harus ia bangun sendiri.';
+                document.getElementById('charTraits').value = 'Loyal pada satu bendera, Tato burung gagak di lengan kiri, Cekatan urusan motor dan jalanan';
+                document.getElementById('charGoal').value = 'Kini Mateo berdiri di garis depan The Brandall\'s 94th menjaga blok dan jalur pasokan di Vice Side, memastikan tidak ada rival yang berani menginjak wilayah saudara-saudaranya.';
+                showToast('Contoh data karakter dimuat!');
+            });
+
+            // Reset Form
+            btnReset.addEventListener('click', () => {
+                storyForm.reset();
+                lastMarkdown = '';
+                outputMarkdown.value = '';
+                outputPreview.innerHTML = `<p class="text-neutral-500 italic text-center mt-24">Isi data karakter di sebelah kiri lalu klik <strong class="text-brand-gold">Generate Dossier Markdown</strong> untuk melihat hasilnya di sini.</p>`;
+                btnCopy.disabled = true;
+                showToast('Formulir dikosongkan.');
+            });
+        })();
+    </script>
+</body>
+</html>

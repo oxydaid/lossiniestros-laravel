@@ -78,11 +78,11 @@ function handleSubmit() {
                 <h1
                     class="mt-2 font-heading text-4xl font-bold tracking-wide uppercase"
                 >
-                    ADMIN <span class="text-gold">LOGIN.</span>
+                    MEMBER <span class="text-gold">LOGIN.</span>
                 </h1>
                 <p class="mt-2 text-xs leading-relaxed text-white/50">
-                    Masuk dengan akun admin untuk mengelola konten beranda,
-                    tombol CTA, gambar, dan data anggota faksi.
+                    Anggota masuk untuk mengatur profilnya sendiri. Admin masuk
+                    untuk mengelola konten dan data faksi.
                 </p>
 
                 <form class="mt-7 space-y-5" @submit.prevent="handleSubmit">
@@ -104,7 +104,7 @@ function handleSubmit() {
                                 type="text"
                                 autocomplete="username"
                                 required
-                                placeholder="username atau email admin"
+                                placeholder="username atau email"
                                 class="w-full border border-white/15 bg-dark py-3 pr-4 pl-10 text-sm text-cream placeholder:text-white/30 focus:border-gold"
                             />
                         </div>
@@ -135,7 +135,7 @@ function handleSubmit() {
                                 type="password"
                                 autocomplete="current-password"
                                 required
-                                placeholder="Masukkan password admin..."
+                                placeholder="Masukkan password..."
                                 class="w-full border border-white/15 bg-dark py-3 pr-4 pl-10 text-sm text-cream placeholder:text-white/30 focus:border-gold"
                             />
                         </div>
@@ -167,7 +167,7 @@ function handleSubmit() {
                         {{
                             form.processing
                                 ? 'Memverifikasi...'
-                                : 'Masuk Dashboard'
+                                : 'Masuk'
                         }}
                     </button>
                 </form>

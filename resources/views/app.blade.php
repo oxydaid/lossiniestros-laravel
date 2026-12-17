@@ -13,13 +13,12 @@
         <meta name="theme-color" content="{{ $theme['dark'] ?? '#141012' }}">
         <style>:root{@foreach ($theme as $name => $hex)--color-{{ $name }}:{{ $hex }};@endforeach}</style>
 
-        <link rel="icon" type="image/svg+xml" href="/favicon.svg">
         <link rel="icon" type="image/png" href="/images/favicon.png">
         <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
         @unless (request()->is('admin*'))
             <link rel="preload" as="image" href="{{ data_get($page, 'props.site.brand.logoUrl') ?: '/images/emblem.webp' }}">
-            <link rel="preload" as="image" href="/images/nmm.webp">
+            <link rel="preload" as="image" href="/images/logo-text.webp">
         @endunless
 
         <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -211,7 +210,7 @@
         @endphp
 
         <x-inertia::head>
-            <title inertia>{{ $meta['title'] ?? config('app.name', 'No Mercy Mob') }}</title>
+            <title inertia>{{ $meta['title'] ?? config('app.name', "The Brandall's 94th") }}</title>
             @if(!empty($meta['description']))
                 <meta inertia head-key="description" name="description" content="{{ $meta['description'] }}">
             @endif
@@ -263,7 +262,7 @@
         @php
             $isPublicIntro = ! request()->is('admin*');
             $preloaderLogo = data_get($page, 'props.site.brand.logoUrl') ?: '/images/emblem.webp';
-            $preloaderBrand = data_get($page, 'props.site.brand.name') ?: config('app.name', 'NO MERCY MOB');
+            $preloaderBrand = data_get($page, 'props.site.brand.name') ?: config('app.name', "THE BRANDALL'S 94TH");
         @endphp
 
         @if($isPublicIntro)

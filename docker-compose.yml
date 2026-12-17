@@ -1,7 +1,7 @@
 services:
     db:
         image: mariadb:11
-        container_name: los-siniestros-mariadb
+        container_name: brandalls-94th-mariadb
         restart: unless-stopped
         environment:
             MARIADB_DATABASE: ${DB_DATABASE:-los_siniestros}
@@ -18,14 +18,14 @@ services:
 
     redis:
         image: redis:7-alpine
-        container_name: los-siniestros-redis
+        container_name: brandalls-94th-redis
         restart: unless-stopped
 
     app:
         build:
             context: .
             dockerfile: Dockerfile
-        container_name: los-siniestros-laravel
+        container_name: brandalls-94th-laravel
         restart: unless-stopped
         depends_on:
             db:
@@ -35,7 +35,7 @@ services:
         ports:
             - '${APP_PORT:-8080}:80'
         environment:
-            APP_NAME: 'Los Siniestros'
+            APP_NAME: 'The Brandall's 94th'
             APP_ENV: production
             APP_DEBUG: 'false'
             APP_KEY: ${APP_KEY:?Set APP_KEY in .env}
