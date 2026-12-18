@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\MediaUploadController;
 use App\Http\Controllers\Admin\MemberController;
 use App\Http\Controllers\Admin\OrganizationController;
 use App\Http\Controllers\Admin\RankController;
+use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\RecruitmentController as AdminRecruitmentController;
 use App\Http\Controllers\Admin\StoryController as AdminStoryController;
 use App\Http\Controllers\GalleryController;
@@ -88,6 +89,11 @@ Route::prefix('admin')->group(function (): void {
         Route::delete('/members/{member}', [MemberController::class, 'destroy'])->name('admin.members.destroy');
         Route::put('/members/{member}/role', [MemberController::class, 'role'])->name('admin.members.role');
         Route::post('/members/{member}/account', [MemberController::class, 'account'])->name('admin.members.account');
+
+        Route::get('/users', [UserController::class, 'index'])->name('admin.users.index');
+        Route::post('/users', [UserController::class, 'store'])->name('admin.users.store');
+        Route::put('/users/{user}', [UserController::class, 'update'])->name('admin.users.update');
+        Route::delete('/users/{user}', [UserController::class, 'destroy'])->name('admin.users.destroy');
 
         Route::get('/organization', [OrganizationController::class, 'index'])->name('admin.organization');
         Route::post('/divisions', [DivisionController::class, 'store'])->name('admin.divisions.store');

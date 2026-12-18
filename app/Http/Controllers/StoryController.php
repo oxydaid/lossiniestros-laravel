@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Story;
 use App\Services\SeoMetaBuilder;
 use App\Services\SiteContentService;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -28,7 +29,8 @@ class StoryController extends Controller
         );
 
         return Inertia::render('Ssrp/Index', [
-            'stories' => Story::query()->newest()->get()->map(fn (Story $story): array => $story->summary()),
+            // Summaries read every panel's JSON; keep them cached (Story::flushSummaries on write).
+            'stories' => Cache::remember(Story::SUMMARY_CACHE, 3600, fn (): array => Story::query()->newest()->get()->map(fn (Story $story): array => $story->summary())->all()),
             'seo' => $seo,
         ])->withViewData(['seo' => $seo]);
     }

@@ -11,6 +11,7 @@ import {
     Layers,
     LogOut,
     Menu,
+    UserCog,
     UserPlus,
     Users,
     X,
@@ -28,6 +29,7 @@ import { index as membersIndex } from '@/actions/App/Http/Controllers/Admin/Memb
 import { index as organizationIndex } from '@/actions/App/Http/Controllers/Admin/OrganizationController';
 import { index as recruitmentIndex } from '@/actions/App/Http/Controllers/Admin/RecruitmentController';
 import { index as storiesIndex } from '@/actions/App/Http/Controllers/Admin/StoryController';
+import { index as usersIndex } from '@/actions/App/Http/Controllers/Admin/UserController';
 import { index as homeIndex } from '@/actions/App/Http/Controllers/HomeController';
 import { show as profile } from '@/actions/App/Http/Controllers/ProfileController';
 import ToastContainer from '@/components/common/ToastContainer.vue';
@@ -48,6 +50,7 @@ const allNavItems = [
     },
     { href: editContent.url(), label: 'Konten & Gambar', icon: FileEdit },
     { href: membersIndex.url(), label: 'Manajemen Anggota', icon: Users },
+    { href: usersIndex.url(), label: 'Manajemen User', icon: UserCog },
     { href: organizationIndex.url(), label: 'Divisi & Jabatan', icon: Layers },
     {
         href: recruitmentIndex.url(),

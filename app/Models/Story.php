@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 
 /**
  * @property int $id
@@ -19,6 +20,16 @@ use Illuminate\Support\Carbon;
 #[Fillable(['title', 'story_date', 'participants', 'narrative', 'panels'])]
 class Story extends Model
 {
+    public const SUMMARY_CACHE = 'stories.summaries';
+
+    protected static function booted(): void
+    {
+        // Covers admin saves and deletes; the 1 h TTL covers a backup restore.
+        $flush = fn () => Cache::forget(self::SUMMARY_CACHE);
+        static::saved($flush);
+        static::deleted($flush);
+    }
+
     /**
      * @return array<string, string>
      */
