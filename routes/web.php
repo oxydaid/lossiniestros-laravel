@@ -49,16 +49,17 @@ Route::middleware('auth')->group(function (): void {
         ->name('profile.password');
 });
 
+// One login for everyone; the role decides where you land after signing in.
+Route::middleware('guest')->group(function (): void {
+    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AuthController::class, 'login'])
+        ->middleware('throttle:login')
+        ->name('admin.login.store');
+});
+Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('admin.logout');
+Route::redirect('/admin/login', '/login');
+
 Route::prefix('admin')->group(function (): void {
-    Route::middleware('guest')->group(function (): void {
-        Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-        Route::post('/login', [AuthController::class, 'login'])
-            ->middleware('throttle:login')
-            ->name('admin.login.store');
-    });
-
-    Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('admin.logout');
-
     // Officers share these with admins.
     Route::middleware(['auth', 'can:panel'])->group(function (): void {
         Route::get('/gallery', [AdminGalleryController::class, 'index'])->name('admin.gallery.index');

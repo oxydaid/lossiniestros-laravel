@@ -81,8 +81,8 @@ function handleSubmit() {
                     MEMBER <span class="text-gold">LOGIN.</span>
                 </h1>
                 <p class="mt-2 text-xs leading-relaxed text-white/50">
-                    Anggota masuk untuk mengatur profilnya sendiri. Admin masuk
-                    untuk mengelola konten dan data faksi.
+                    Masuk dengan akun Anda untuk mengatur profil dan fitur yang
+                    tersedia.
                 </p>
 
                 <form class="mt-7 space-y-5" @submit.prevent="handleSubmit">

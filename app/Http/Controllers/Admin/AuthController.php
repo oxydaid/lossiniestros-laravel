@@ -22,7 +22,7 @@ class AuthController extends Controller
 
     public function showLogin(): Response
     {
-        $seo = $this->seo->forAdmin($this->siteContent->getContent(), 'Admin Login');
+        $seo = $this->seo->forAdmin($this->siteContent->getContent(), 'Masuk');
 
         return Inertia::render('Admin/Login', [
             'seo' => $seo,
