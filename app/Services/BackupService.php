@@ -219,6 +219,7 @@ class BackupService
                 'ic_name' => $this->text($r['ic_name'] ?? '', 80) ?: "Applicant {$id}",
                 'ooc_age' => is_numeric($r['ooc_age'] ?? null) ? min(255, max(0, (int) $r['ooc_age'])) : null,
                 'discord_tag' => $this->text($r['discord_tag'] ?? '', 80),
+                'whatsapp' => $this->text($r['whatsapp'] ?? '', 20),
                 'active_hours' => $this->text($r['active_hours'] ?? '', 120),
                 'rp_experience' => (string) ($r['rp_experience'] ?? ''),
                 'reason' => (string) ($r['reason'] ?? ''),

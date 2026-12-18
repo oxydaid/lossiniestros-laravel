@@ -20,7 +20,7 @@ class RecruitmentController extends Controller
 
         return back()->with('toast', [
             'type' => 'success',
-            'message' => 'Lamaran terkirim! High Command akan menghubungi Anda lewat Discord.',
+            'message' => 'Lamaran terkirim! Gabung Discord dan grup WhatsApp agar High Command bisa menghubungi Anda.',
         ]);
     }
 }

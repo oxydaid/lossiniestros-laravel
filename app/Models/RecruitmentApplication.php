@@ -13,6 +13,7 @@ use Illuminate\Support\Carbon;
  * @property string $ic_name
  * @property int|null $ooc_age
  * @property string $discord_tag
+ * @property string $whatsapp
  * @property string $active_hours
  * @property string $rp_experience
  * @property string $reason
@@ -21,7 +22,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['ic_name', 'ooc_age', 'discord_tag', 'active_hours', 'rp_experience', 'reason', 'status', 'admin_notes'])]
+#[Fillable(['ic_name', 'ooc_age', 'discord_tag', 'whatsapp', 'active_hours', 'rp_experience', 'reason', 'status', 'admin_notes'])]
 class RecruitmentApplication extends Model
 {
     /** @use HasFactory<RecruitmentApplicationFactory> */

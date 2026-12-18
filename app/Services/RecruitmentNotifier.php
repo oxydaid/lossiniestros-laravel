@@ -40,6 +40,7 @@ class RecruitmentNotifier
                         'fields' => [
                             ['name' => 'Nama IC', 'value' => $application->ic_name, 'inline' => true],
                             ['name' => 'Discord', 'value' => $application->discord_tag, 'inline' => true],
+                            ['name' => 'WhatsApp', 'value' => $application->whatsapp ? "https://wa.me/{$application->whatsapp}" : '-', 'inline' => true],
                             ['name' => 'Umur OOC', 'value' => $application->ooc_age ? "{$application->ooc_age} th" : '-', 'inline' => true],
                             ['name' => 'Jam Aktif', 'value' => $application->active_hours ?: '-'],
                             ['name' => 'Pengalaman RP', 'value' => Str::limit($application->rp_experience ?: '-', 1000)],

@@ -277,6 +277,7 @@ export interface RecruitmentApplication {
     ic_name: string;
     ooc_age: number | null;
     discord_tag: string;
+    whatsapp: string;
     active_hours: string;
     rp_experience: string;
     reason: string;

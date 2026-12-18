@@ -28,6 +28,7 @@ const form = useForm({
     ic_name: '',
     ooc_age: '',
     discord_tag: '',
+    whatsapp: '',
     active_hours: '',
     rp_experience: '',
     reason: '',
@@ -134,8 +135,31 @@ function close() {
                     Lamaran terkirim
                 </p>
                 <p class="mt-2 text-sm text-white/60">
-                    High Command akan menghubungi Anda melalui Discord.
+                    Gabung server Discord dan grup WhatsApp di bawah ini agar
+                    High Command bisa menghubungi Anda.
                 </p>
+                <div class="mt-6 flex flex-col gap-3 sm:flex-row">
+                    <a
+                        v-if="modal.discordUrl"
+                        :href="modal.discordUrl"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="inline-flex flex-1 items-center justify-center gap-2.5 bg-gold px-6 py-4 text-xs font-bold tracking-[.18em] text-dark uppercase transition hover:bg-cream"
+                    >
+                        <ExternalLink class="h-4 w-4" aria-hidden="true" />
+                        <span>{{ modal.discordLabel }}</span>
+                    </a>
+                    <a
+                        v-if="modal.whatsappUrl"
+                        :href="modal.whatsappUrl"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="inline-flex flex-1 items-center justify-center gap-2.5 border border-gold/60 px-6 py-4 text-xs font-bold tracking-[.18em] text-gold uppercase transition hover:bg-gold hover:text-dark"
+                    >
+                        <MessageCircle class="h-4 w-4" aria-hidden="true" />
+                        <span>{{ modal.whatsappLabel }}</span>
+                    </a>
+                </div>
             </div>
 
             <form v-else class="space-y-4" @submit.prevent="submit">
@@ -168,6 +192,21 @@ function close() {
                             v-model="form.discord_tag"
                             required
                             maxlength="80"
+                        />
+                    </div>
+                    <div class="sm:col-span-2">
+                        <UiLabel for="apply-wa"
+                            >WhatsApp OOC * (untuk invite grup)</UiLabel
+                        >
+                        <UiInput
+                            id="apply-wa"
+                            v-model="form.whatsapp"
+                            type="tel"
+                            inputmode="tel"
+                            autocomplete="tel"
+                            required
+                            maxlength="20"
+                            placeholder="0812 3456 7890"
                         />
                     </div>
                     <div>

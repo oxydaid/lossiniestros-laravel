@@ -21,6 +21,7 @@ function application(array $overrides = []): array
         'ic_name' => 'Rookie Valdez',
         'ooc_age' => 20,
         'discord_tag' => 'rookie#1',
+        'whatsapp' => '0812-3456-7890',
         'active_hours' => '19-23 WIB',
         'rp_experience' => '',
         'reason' => 'Ingin bergabung.',
@@ -38,6 +39,14 @@ it('stores an application and notifies Discord after the response', function ():
     expect(RecruitmentApplication::sole()->status)->toBe('pending');
     Http::assertSent(fn ($request) => $request->url() === WEBHOOK
         && $request['embeds'][0]['fields'][0]['value'] === 'Rookie Valdez');
+});
+
+it('requires a valid WhatsApp number and stores it with the country code', function (): void {
+    $this->post(route('recruitment.store'), application(['whatsapp' => '']))->assertSessionHasErrors('whatsapp');
+    $this->post(route('recruitment.store'), application(['whatsapp' => 'abc']))->assertSessionHasErrors('whatsapp');
+    $this->post(route('recruitment.store'), application())->assertSessionHasNoErrors();
+
+    expect(RecruitmentApplication::sole()->whatsapp)->toBe('6281234567890');
 });
 
 it('drops bot submissions and throttles repeated ones', function (): void {

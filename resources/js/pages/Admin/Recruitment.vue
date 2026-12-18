@@ -196,6 +196,25 @@ const formatDateTime = (value: string) =>
                         <dt
                             class="text-[10px] tracking-wider text-gold uppercase"
                         >
+                            WhatsApp (OOC)
+                        </dt>
+                        <dd>
+                            <a
+                                v-if="selected.whatsapp"
+                                :href="`https://wa.me/${selected.whatsapp}`"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="underline hover:text-gold"
+                            >
+                                +{{ selected.whatsapp }}
+                            </a>
+                            <template v-else>-</template>
+                        </dd>
+                    </div>
+                    <div>
+                        <dt
+                            class="text-[10px] tracking-wider text-gold uppercase"
+                        >
                             Umur OOC
                         </dt>
                         <dd>{{ selected.ooc_age ?? '-' }}</dd>
