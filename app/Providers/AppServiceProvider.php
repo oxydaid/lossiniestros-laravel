@@ -74,7 +74,8 @@ class AppServiceProvider extends ServiceProvider
 
         // Every request spends AI quota: cap each visitor, and the whole site per day.
         RateLimiter::for('ic-story', fn (Request $request): array => [
-            Limit::perHour(5)->by('ic-story|'.$request->ip()),
+            // 5 stories per account (visitor IP when logged out), quota resets 5 days after the first one.
+            Limit::perMinutes(5 * 24 * 60, 5)->by('ic-story|'.($request->user()?->id ?? $request->ip())),
             Limit::perDay(100)->by('ic-story|all'),
         ]);
 

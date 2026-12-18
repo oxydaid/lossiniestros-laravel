@@ -331,7 +331,13 @@ const tabClass = (active: boolean) => [
                         cerita
                         <template v-if="!quota.remaining">
                             · coba lagi dalam
-                            {{ Math.ceil(quota.resetIn / 60) }} menit
+                            {{
+                                quota.resetIn >= 86400
+                                    ? Math.ceil(quota.resetIn / 86400) + ' hari'
+                                    : quota.resetIn >= 3600
+                                      ? Math.ceil(quota.resetIn / 3600) + ' jam'
+                                      : Math.ceil(quota.resetIn / 60) + ' menit'
+                            }}
                         </template>
                     </p>
                     <p class="text-[11px] text-white/40">
