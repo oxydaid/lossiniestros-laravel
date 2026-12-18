@@ -57,7 +57,11 @@ Route::middleware('guest')->group(function (): void {
         ->name('admin.login.store');
 });
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('admin.logout');
-Route::redirect('/admin/login', '/login');
+
+// Old URLs still baked into front-end builds / cached pages: same handlers, so nothing breaks mid-deploy.
+Route::get('/admin/login', fn () => redirect()->route('login'));
+Route::post('/admin/login', [AuthController::class, 'login'])->middleware(['guest', 'throttle:login']);
+Route::post('/admin/logout', [AuthController::class, 'logout'])->middleware('auth');
 
 Route::prefix('admin')->group(function (): void {
     // Officers share these with admins.
