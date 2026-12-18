@@ -22,6 +22,8 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RecruitmentController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\StoryController;
+use App\Http\Requests\Admin\LoginRequest;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -60,8 +62,8 @@ Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->n
 
 // Old URLs still baked into front-end builds / cached pages: same handlers, so nothing breaks mid-deploy.
 Route::get('/admin/login', fn () => redirect()->route('login'));
-Route::post('/admin/login', [AuthController::class, 'login'])->middleware(['guest', 'throttle:login']);
-Route::post('/admin/logout', [AuthController::class, 'logout'])->middleware('auth');
+Route::post('/admin/login', fn (LoginRequest $request) => app(AuthController::class)->login($request))->middleware(['guest', 'throttle:login']);
+Route::post('/admin/logout', fn (Request $request) => app(AuthController::class)->logout($request))->middleware('auth');
 
 Route::prefix('admin')->group(function (): void {
     // Officers share these with admins.
