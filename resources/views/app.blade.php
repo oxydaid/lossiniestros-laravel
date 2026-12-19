@@ -10,7 +10,7 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="theme-color" content="{{ $theme['dark'] ?? '#141012' }}">
+        <meta name="theme-color" content="{{ $theme['dark'] ?? '#000000' }}">
         <style>:root{@foreach ($theme as $name => $hex)--color-{{ $name }}:{{ $hex }};@endforeach}</style>
 
         <link rel="icon" type="image/png" href="/images/favicon.png">
@@ -56,7 +56,7 @@
                 padding: 1.5rem;
                 overflow: hidden;
                 text-align: center;
-                background: #070a08;
+                background: #000000;
                 font-family: ui-monospace, Consolas, monospace;
                 clip-path: inset(0 0 0 0);
                 transition:

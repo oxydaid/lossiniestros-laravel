@@ -3,9 +3,9 @@
 return [
     'default_content' => [
         'theme' => [
-            'dark' => '#141012',
-            'surface' => '#1F181B',
-            'surface2' => '#2B2024',
+            'dark' => '#000000',
+            'surface' => '#121212',
+            'surface2' => '#363636',
             'accent' => '#9D2A2A',
             'gold' => '#DA4E4E',
             'cream' => '#F0E6E8',
@@ -168,6 +168,9 @@ return [
             'discordUrl' => 'https://dsc.gg/lossiniestros',
             'whatsappLabel' => 'Contact via WhatsApp',
             'whatsappUrl' => 'https://wa.me/6281234567890',
+            'discordWebhookUrl' => '',
+        ],
+        'leave' => [
             'discordWebhookUrl' => '',
         ],
         'rules' => [

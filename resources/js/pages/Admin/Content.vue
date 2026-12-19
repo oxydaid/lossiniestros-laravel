@@ -1082,6 +1082,22 @@ function handleSave() {
                     </p>
                 </div>
 
+                <div class="border-t border-white/10 pt-5">
+                    <UiLabel for="leave-webhook">
+                        Webhook Discord Form Perizinan (rahasia)
+                    </UiLabel>
+                    <UiInput
+                        id="leave-webhook"
+                        v-model="form.leave.discordWebhookUrl"
+                        type="url"
+                        :placeholder="webhookPlaceholder"
+                    />
+                    <p class="mt-1 text-[10px] text-white/40">
+                        Channel terpisah dari pelamar. Selama kosong, anggota
+                        tidak bisa mengirim izin.
+                    </p>
+                </div>
+
                 <div
                     class="grid gap-4 border-t border-white/10 pt-5 sm:grid-cols-2"
                 >

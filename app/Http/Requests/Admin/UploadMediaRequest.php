@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Rules\ImagePixels;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rules\File;
 
@@ -30,6 +31,7 @@ class UploadMediaRequest extends FormRequest
             'image' => [
                 'required',
                 File::types($cfg['mimes'])->max($cfg['max_kb']),
+                new ImagePixels,
             ],
         ];
     }

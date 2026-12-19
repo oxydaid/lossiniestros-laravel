@@ -50,11 +50,20 @@ class ProfileController extends Controller
         return back()->with('toast', ['type' => 'success', 'message' => 'Profil diperbarui.']);
     }
 
+    public function updateBio(Request $request): RedirectResponse
+    {
+        $bio = $request->validate(['bio' => ['required', 'string', 'max:20000']])['bio'];
+
+        $this->ownMember($request)->update(['bio' => $bio]);
+
+        return redirect()->route('profile.show')->with('toast', ['type' => 'success', 'message' => 'Cerita diterapkan ke profil.']);
+    }
+
     public function updatePassword(Request $request): RedirectResponse
     {
         $validated = $request->validate([
             'current_password' => ['required', 'current_password'],
-            'password' => ['required', 'confirmed', Password::min(8)],
+            'password' => ['required', 'confirmed', Password::defaults()],
         ], [
             'current_password.current_password' => 'Password lama salah.',
             'password.confirmed' => 'Konfirmasi password tidak sama.',

@@ -7,12 +7,14 @@ import {
     store,
     update,
 } from '@/actions/App/Http/Controllers/Admin/StoryController';
+import ChatlogEditor from '@/components/admin/ChatlogEditor.vue';
 import ImageInput from '@/components/admin/ImageInput.vue';
 import DeleteConfirmDialog from '@/components/common/DeleteConfirmDialog.vue';
 import SeoHead from '@/components/common/SeoHead.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiCard from '@/components/ui/UiCard.vue';
 import UiDialog from '@/components/ui/UiDialog.vue';
+import UiDateInput from '@/components/ui/UiDateInput.vue';
 import UiInput from '@/components/ui/UiInput.vue';
 import UiLabel from '@/components/ui/UiLabel.vue';
 import UiTextarea from '@/components/ui/UiTextarea.vue';
@@ -61,6 +63,13 @@ const {
     requestDelete,
     clearDelete,
 } = useCrudModal<ReturnType<typeof emptyForm>, Story>(emptyForm);
+
+const participantNames = computed(() =>
+    form.value.participants
+        .split(/[,;\n]/)
+        .map((name) => name.trim())
+        .filter(Boolean),
+);
 
 const previewHtml = computed(() => renderSafeMarkdown(form.value.narrative));
 
@@ -209,10 +218,9 @@ function confirmDelete() {
                 <div class="grid gap-4 sm:grid-cols-2">
                     <div>
                         <UiLabel for="story-date">Tanggal</UiLabel>
-                        <UiInput
+                        <UiDateInput
                             id="story-date"
                             v-model="form.story_date"
-                            type="date"
                         />
                     </div>
                     <div>
@@ -271,18 +279,11 @@ function confirmDelete() {
                         v-model="panel.image_url"
                         label="Screenshot *"
                     />
-                    <div>
-                        <UiLabel :for="`panel-text-${panel.key}`">
-                            Dialog / chatlog
-                        </UiLabel>
-                        <UiTextarea
-                            :id="`panel-text-${panel.key}`"
-                            v-model="panel.text"
-                            rows="4"
-                            maxlength="5000"
-                            placeholder="/me membuka pintu gudang&#10;Carlos says: Semua aman?"
-                        />
-                    </div>
+                    <ChatlogEditor
+                        :id="`panel-text-${panel.key}`"
+                        v-model="panel.text"
+                        :names="participantNames"
+                    />
                     <div class="flex justify-end gap-1.5">
                         <UiButton
                             variant="outline"

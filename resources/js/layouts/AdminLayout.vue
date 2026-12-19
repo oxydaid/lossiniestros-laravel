@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { Link, router, usePage } from '@inertiajs/vue3';
 import {
+    CalendarOff,
     DatabaseBackup,
     ExternalLink,
     LayoutDashboard,
+    ListChecks,
     BookOpen,
     FileEdit,
     Globe,
@@ -11,9 +13,11 @@ import {
     Layers,
     LogOut,
     Menu,
+    Package,
     UserCog,
     UserPlus,
     Users,
+    Wallet,
     X,
 } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
@@ -25,10 +29,16 @@ import {
     editSeo,
 } from '@/actions/App/Http/Controllers/Admin/ContentController';
 import { index as galleryIndex } from '@/actions/App/Http/Controllers/Admin/GalleryController';
+import { index as leavesIndex } from '@/actions/App/Http/Controllers/Admin/LeaveController';
 import { index as membersIndex } from '@/actions/App/Http/Controllers/Admin/MemberController';
 import { index as organizationIndex } from '@/actions/App/Http/Controllers/Admin/OrganizationController';
 import { index as recruitmentIndex } from '@/actions/App/Http/Controllers/Admin/RecruitmentController';
 import { index as storiesIndex } from '@/actions/App/Http/Controllers/Admin/StoryController';
+import {
+    cash as treasuryCash,
+    inventory as treasuryInventory,
+} from '@/actions/App/Http/Controllers/Admin/TreasuryTransactionController';
+import { index as weeksIndex } from '@/actions/App/Http/Controllers/Admin/TreasuryWeekController';
 import { index as usersIndex } from '@/actions/App/Http/Controllers/Admin/UserController';
 import { index as homeIndex } from '@/actions/App/Http/Controllers/HomeController';
 import { show as profile } from '@/actions/App/Http/Controllers/ProfileController';
@@ -42,40 +52,108 @@ const toast = useToast();
 
 const sidebarOpen = ref(false);
 
-const allNavItems = [
+const allNavGroups = [
     {
-        href: DashboardController.url(),
-        label: 'Dashboard',
-        icon: LayoutDashboard,
+        label: 'Utama',
+        items: [
+            {
+                href: DashboardController.url(),
+                label: 'Dashboard',
+                icon: LayoutDashboard,
+            },
+        ],
     },
-    { href: editContent.url(), label: 'Konten & Gambar', icon: FileEdit },
-    { href: membersIndex.url(), label: 'Manajemen Anggota', icon: Users },
-    { href: usersIndex.url(), label: 'Manajemen User', icon: UserCog },
-    { href: organizationIndex.url(), label: 'Divisi & Jabatan', icon: Layers },
     {
-        href: recruitmentIndex.url(),
-        label: 'Pelamar Rekrutmen',
-        icon: UserPlus,
+        label: 'Kas & Inventaris',
+        items: [
+            {
+                href: weeksIndex.url(),
+                label: 'Setoran Mingguan',
+                icon: ListChecks,
+            },
+            { href: treasuryCash.url(), label: 'Arus Kas', icon: Wallet },
+            {
+                href: treasuryInventory.url(),
+                label: 'Arus Inventaris',
+                icon: Package,
+            },
+        ],
     },
-    { href: galleryIndex.url(), label: 'Galeri Foto', icon: Images },
-    { href: storiesIndex.url(), label: 'Cerita SSRP', icon: BookOpen },
-    { href: editSeo.url(), label: 'SEO & Open Graph', icon: Globe },
     {
-        href: backupIndex.url(),
-        label: 'Backup & Restore',
-        icon: DatabaseBackup,
+        label: 'Anggota',
+        items: [
+            {
+                href: membersIndex.url(),
+                label: 'Manajemen Anggota',
+                icon: Users,
+            },
+            {
+                href: organizationIndex.url(),
+                label: 'Divisi & Jabatan',
+                icon: Layers,
+            },
+            {
+                href: recruitmentIndex.url(),
+                label: 'Pelamar Rekrutmen',
+                icon: UserPlus,
+            },
+            {
+                href: leavesIndex.url(),
+                label: 'Riwayat Izin',
+                icon: CalendarOff,
+            },
+        ],
     },
-] as const;
+    {
+        label: 'Konten',
+        items: [
+            {
+                href: editContent.url(),
+                label: 'Konten & Gambar',
+                icon: FileEdit,
+            },
+            { href: galleryIndex.url(), label: 'Galeri Foto', icon: Images },
+            { href: storiesIndex.url(), label: 'Cerita SSRP', icon: BookOpen },
+            { href: editSeo.url(), label: 'SEO & Open Graph', icon: Globe },
+        ],
+    },
+    {
+        label: 'Sistem',
+        items: [
+            {
+                href: usersIndex.url(),
+                label: 'Manajemen User',
+                icon: UserCog,
+            },
+            {
+                href: backupIndex.url(),
+                label: 'Backup & Restore',
+                icon: DatabaseBackup,
+            },
+        ],
+    },
+];
 
 const officerPages: string[] = [
+    weeksIndex.url(),
+    treasuryCash.url(),
+    treasuryInventory.url(),
     recruitmentIndex.url(),
+    leavesIndex.url(),
     galleryIndex.url(),
     storiesIndex.url(),
 ];
-const navItems = computed(() =>
+const navGroups = computed(() =>
     page.props.auth?.user?.role === 'officer'
-        ? allNavItems.filter((item) => officerPages.includes(item.href))
-        : allNavItems,
+        ? allNavGroups
+              .map((group) => ({
+                  ...group,
+                  items: group.items.filter((item) =>
+                      officerPages.includes(item.href),
+                  ),
+              }))
+              .filter((group) => group.items.length)
+        : allNavGroups,
 );
 
 const currentPath = computed(() => page.url.split('?')[0]);
@@ -83,9 +161,9 @@ const storageMode = computed(() => page.props.auth?.storageMode);
 const currentUser = computed(() => page.props.auth?.user);
 
 const currentTitle = computed(() => {
-    const found = navItems.value.find((item) =>
-        currentPath.value.startsWith(item.href),
-    );
+    const found = navGroups.value
+        .flatMap((group) => group.items)
+        .find((item) => currentPath.value.startsWith(item.href));
     return found?.label ?? 'Admin Dashboard';
 });
 
@@ -143,26 +221,36 @@ function handleLogout() {
                 </div>
             </div>
 
-            <nav aria-label="Admin Navigation" class="flex-1 space-y-1 p-3">
-                <Link
-                    v-for="item in navItems"
-                    :key="item.href"
-                    :href="item.href"
-                    prefetch
-                    :class="[
-                        'flex w-full items-center gap-3 rounded-md px-3.5 py-2.5 text-xs font-medium tracking-wider uppercase transition',
-                        currentPath.startsWith(item.href)
-                            ? 'bg-gold font-bold text-dark'
-                            : 'text-white/65 hover:bg-white/5 hover:text-cream',
-                    ]"
-                >
-                    <component
-                        :is="item.icon"
-                        class="h-4 w-4 shrink-0"
-                        aria-hidden="true"
-                    />
-                    <span>{{ item.label }}</span>
-                </Link>
+            <nav
+                aria-label="Admin Navigation"
+                class="flex-1 overflow-y-auto overscroll-contain p-3"
+            >
+                <div v-for="group in navGroups" :key="group.label">
+                    <p
+                        class="px-3.5 pt-3 pb-1 text-[9px] tracking-[.25em] text-white/40 uppercase"
+                    >
+                        {{ group.label }}
+                    </p>
+                    <Link
+                        v-for="item in group.items"
+                        :key="item.href"
+                        :href="item.href"
+                        prefetch
+                        :class="[
+                            'flex w-full items-center gap-3 rounded-md px-3.5 py-2.5 text-xs font-medium tracking-wider uppercase transition',
+                            currentPath.startsWith(item.href)
+                                ? 'bg-gold font-bold text-dark'
+                                : 'text-white/65 hover:bg-white/5 hover:text-cream',
+                        ]"
+                    >
+                        <component
+                            :is="item.icon"
+                            class="h-4 w-4 shrink-0"
+                            aria-hidden="true"
+                        />
+                        <span>{{ item.label }}</span>
+                    </Link>
+                </div>
             </nav>
 
             <div class="space-y-2 border-t border-white/10 p-3">
@@ -280,27 +368,34 @@ function handleLogout() {
 
             <nav
                 aria-label="Mobile Admin Navigation"
-                class="flex-1 space-y-1.5 p-3"
+                class="flex-1 overflow-y-auto overscroll-contain p-3"
             >
-                <Link
-                    v-for="item in navItems"
-                    :key="item.href"
-                    :href="item.href"
-                    prefetch
-                    :class="[
-                        'flex w-full items-center gap-3 rounded-md px-3.5 py-3 text-xs font-medium tracking-wider uppercase transition',
-                        currentPath.startsWith(item.href)
-                            ? 'bg-gold font-bold text-dark'
-                            : 'text-white/75 hover:bg-white/5 hover:text-cream',
-                    ]"
-                >
-                    <component
-                        :is="item.icon"
-                        class="h-4 w-4 shrink-0"
-                        aria-hidden="true"
-                    />
-                    <span>{{ item.label }}</span>
-                </Link>
+                <div v-for="group in navGroups" :key="group.label">
+                    <p
+                        class="px-3.5 pt-3 pb-1 text-[9px] tracking-[.25em] text-white/40 uppercase"
+                    >
+                        {{ group.label }}
+                    </p>
+                    <Link
+                        v-for="item in group.items"
+                        :key="item.href"
+                        :href="item.href"
+                        prefetch
+                        :class="[
+                            'flex w-full items-center gap-3 rounded-md px-3.5 py-3 text-xs font-medium tracking-wider uppercase transition',
+                            currentPath.startsWith(item.href)
+                                ? 'bg-gold font-bold text-dark'
+                                : 'text-white/75 hover:bg-white/5 hover:text-cream',
+                        ]"
+                    >
+                        <component
+                            :is="item.icon"
+                            class="h-4 w-4 shrink-0"
+                            aria-hidden="true"
+                        />
+                        <span>{{ item.label }}</span>
+                    </Link>
+                </div>
             </nav>
 
             <div class="space-y-2.5 border-t border-white/10 p-4">

@@ -71,6 +71,12 @@ class BackupService
                     'panels' => $story->panels,
                 ])->all(),
                 'applications' => RecruitmentApplication::query()->orderBy('id')->get()->toArray(),
+                // Optional on restore: older backups and the Vercel site do not have it.
+                'treasury' => [
+                    'weeks' => DB::table('treasury_weeks')->orderBy('id')->get()->all(),
+                    'deposits' => DB::table('treasury_deposits')->orderBy('id')->get()->all(),
+                    'transactions' => DB::table('treasury_transactions')->orderBy('id')->get()->all(),
+                ],
             ],
         ];
     }
@@ -131,6 +137,10 @@ class BackupService
 
             if ($mode === 'full') {
                 $counts = $this->replaceTables($data);
+                // A backup without the books leaves the current ones alone.
+                if (is_array($data['treasury'] ?? null)) {
+                    $this->replaceTreasury($data['treasury']);
+                }
             }
         });
 
@@ -206,6 +216,8 @@ class BackupService
             ]),
             'stories' => $this->rows($data['stories'], fn (array $r, int $id): array => [
                 'id' => $id,
+                'cover_url' => $this->text(array_values(is_array($r['panels'] ?? null) ? $r['panels'] : [])[0]['image_url'] ?? '', 500),
+                'panel_count' => is_array($r['panels'] ?? null) ? count($r['panels']) : 0,
                 'title' => $this->text($r['title'] ?? '', 160) ?: "Story {$id}",
                 'story_date' => $this->timestamp($r['story_date'] ?? null, now: false)?->toDateString(),
                 'participants' => $this->text($r['participants'] ?? '', 500),
@@ -259,6 +271,66 @@ class BackupService
         DB::table('users')->whereIn('member_id', $stale)->delete();
 
         return $counts;
+    }
+
+    /**
+     * @param  array<string, mixed>  $treasury
+     */
+    private function replaceTreasury(array $treasury): void
+    {
+        $part = fn (string $key): array => is_array($treasury[$key] ?? null) ? $treasury[$key] : [];
+        $numbers = fn (array $r, string ...$keys): array => collect($keys)
+            ->mapWithKeys(fn (string $key): array => [$key => max(0, (int) (is_scalar($r[$key] ?? null) ? $r[$key] : 0))])
+            ->all();
+        $stamps = fn (array $r): array => [
+            'created_at' => $this->timestamp($r['created_at'] ?? null),
+            'updated_at' => $this->timestamp($r['updated_at'] ?? null),
+        ];
+
+        $tables = [
+            'treasury_weeks' => $this->rows($part('weeks'), fn (array $r, int $id): array => [
+                'id' => $id,
+                'name' => $this->text($r['name'] ?? '', 60) ?: "Minggu {$id}",
+                'recap_on' => $this->timestamp($r['recap_on'] ?? null)?->toDateString(),
+                ...$numbers($r, 'target_cash', 'target_material', 'target_leather'),
+                ...$stamps($r),
+            ]),
+            'treasury_deposits' => $this->rows($part('deposits'), fn (array $r, int $id): array => [
+                'id' => $id,
+                'member_id' => filter_var($r['member_id'] ?? null, FILTER_VALIDATE_INT) ?: null,
+                'member_name' => $this->text($r['member_name'] ?? '', 120),
+                'member_rank' => $this->text($r['member_rank'] ?? '', 120),
+                ...$numbers($r, 'week_id', 'target_cash', 'target_material', 'target_leather', 'cash', 'material', 'leather'),
+                'note' => $this->text($r['note'] ?? '', 255),
+                ...$stamps($r),
+            ]),
+            'treasury_transactions' => $this->rows($part('transactions'), function (array $r, int $id) use ($numbers, $stamps): array {
+                $isInventory = ($r['kind'] ?? '') === 'inventory';
+
+                return [
+                    'id' => $id,
+                    'kind' => $isInventory ? 'inventory' : 'cash',
+                    'item' => $isInventory ? $this->text($r['item'] ?? '', 60) : TreasuryService::CASH,
+                    'direction' => ($r['direction'] ?? '') === 'out' ? 'out' : 'in',
+                    ...$numbers($r, 'amount'),
+                    'happened_on' => $this->timestamp($r['happened_on'] ?? null)?->toDateString(),
+                    'category' => $this->text($r['category'] ?? '', 60),
+                    'description' => $this->text($r['description'] ?? '', 255),
+                    'note' => $this->text($r['note'] ?? '', 255),
+                    'recorded_by' => $this->text($r['recorded_by'] ?? '', 120),
+                    ...$stamps($r),
+                ];
+            }),
+        ];
+
+        // Deposits go with their week (cascade).
+        DB::table('treasury_weeks')->delete();
+        DB::table('treasury_transactions')->delete();
+        foreach ($tables as $table => $rows) {
+            foreach (array_chunk($rows, 200) as $chunk) {
+                DB::table($table)->insert($chunk);
+            }
+        }
     }
 
     /**

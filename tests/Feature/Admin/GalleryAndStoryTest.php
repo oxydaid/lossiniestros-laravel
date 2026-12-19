@@ -55,8 +55,8 @@ it('creates, shows, updates and deletes a story, keeping images still in use', f
         ->where('story.story_date', '2026-12-01')
         ->has('story.panels', 2));
     $this->get(route('ssrp.index'))->assertInertia(fn (Assert $page) => $page
-        ->where('stories.0.panel_count', 2)
-        ->where('stories.0.cover_url', $first));
+        ->where('stories.data.0.panel_count', 2)
+        ->where('stories.data.0.cover_url', $first));
     $this->get(route('sitemap'))->assertSee("/ssrp/{$story->id}", false);
 
     $this->put(route('admin.ssrp.update', $story), [
@@ -84,7 +84,36 @@ it('orders episodes newest first with neighbours', function (): void {
 
     $this->get(route('ssrp.show', $old))->assertInertia(fn (Assert $page) => $page
         ->where('previous.id', $undated->id)
-        ->where('next.id', $new->id));
+        ->where('next.id', $new->id)
+        ->where('story.chapter', 2));
+});
+
+it('lists stories newest first or from chapter 1, searchable and paged', function (): void {
+    foreach (range(1, 14) as $n) {
+        Story::create([
+            'title' => $n === 3 ? 'Perampokan Bank' : "Episode {$n}",
+            'story_date' => sprintf('2026-01-%02d', $n),
+            'participants' => '',
+            'narrative' => '',
+            'panels' => [['image_url' => "/{$n}.webp", 'text' => '']],
+        ]);
+    }
+
+    $this->get(route('ssrp.index'))->assertInertia(fn (Assert $page) => $page
+        ->has('stories.data', 12)
+        ->where('stories.data.0.chapter', 14)
+        ->where('stories.last_page', 2));
+    $this->get(route('ssrp.index', ['order' => 'oldest']))->assertInertia(fn (Assert $page) => $page
+        ->where('stories.data.0.chapter', 1)
+        ->where('stories.data.11.chapter', 12));
+    $this->get(route('ssrp.index', ['order' => 'oldest', 'page' => 2]))->assertInertia(fn (Assert $page) => $page
+        ->has('stories.data', 2)
+        ->where('stories.data.0.chapter', 13));
+    // A search keeps the real chapter number instead of renumbering the result.
+    $this->get(route('ssrp.index', ['q' => 'bank']))->assertInertia(fn (Assert $page) => $page
+        ->has('stories.data', 1)
+        ->where('stories.data.0.chapter', 3));
+    $this->get(route('ssrp.index', ['q' => '%']))->assertInertia(fn (Assert $page) => $page->has('stories.data', 0));
 });
 
 it('creates, filters and deletes gallery photos', function (): void {
@@ -99,6 +128,10 @@ it('creates, filters and deletes gallery photos', function (): void {
         ->component('Gallery/Index')
         ->has('items.data', 1)
         ->where('categories', ['Event', 'Ops']));
+
+    $this->get(route('gallery.index', ['q' => 'meet']))->assertInertia(fn (Assert $page) => $page
+        ->has('items.data', 1)
+        ->where('q', 'meet'));
 
     $this->delete(route('admin.gallery.destroy', GalleryItem::where('title', 'Meet')->sole()));
     Storage::disk('public')->assertMissing('uploads/photo.webp');

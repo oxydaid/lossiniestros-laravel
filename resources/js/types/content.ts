@@ -178,6 +178,8 @@ export interface SiteContent {
         /** Server-only: stripped from public pages, present in the admin editor. */
         discordWebhookUrl: string;
     };
+    /** Server-only, like the recruitment webhook. */
+    leave: { discordWebhookUrl: string };
     rules: {
         eyebrow: string;
         titleTop: string;
@@ -255,6 +257,8 @@ export interface Story {
     participants: string;
     narrative: string;
     panels: StoryPanel[];
+    /** Position counted from the first story; only sent on the public story page. */
+    chapter?: number;
 }
 
 export interface StorySummary {
@@ -264,13 +268,21 @@ export interface StorySummary {
     participants: string;
     cover_url: string;
     panel_count: number;
+    chapter: number;
+}
+
+export interface LeaveRecord {
+    id: number;
+    member_name: string;
+    starts_on: string;
+    ends_on: string;
+    reason: string;
+    proof_url: string | null;
+    created_at: string;
 }
 
 export type RecruitmentStatus =
-    | 'pending'
-    | 'interview'
-    | 'accepted'
-    | 'rejected';
+    'pending' | 'interview' | 'accepted' | 'rejected';
 
 export interface RecruitmentApplication {
     id: number;

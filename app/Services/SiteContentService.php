@@ -43,7 +43,7 @@ class SiteContentService
     public function getPublicContent(): array
     {
         $content = $this->getContent();
-        unset($content['joinModal']['discordWebhookUrl']);
+        unset($content['joinModal']['discordWebhookUrl'], $content['leave']);
 
         return $content;
     }

@@ -1,30 +1,66 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
+import { Link, router } from '@inertiajs/vue3';
 import { ChevronLeft, ChevronRight } from 'lucide-vue-next';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { index } from '@/actions/App/Http/Controllers/GalleryController';
+import PagerNav from '@/components/common/PagerNav.vue';
+import SearchBox from '@/components/common/SearchBox.vue';
 import SeoHead from '@/components/common/SeoHead.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiDialog from '@/components/ui/UiDialog.vue';
+import { useDebouncedSearch } from '@/composables/useDebouncedSearch';
 import AppLayout from '@/layouts/AppLayout.vue';
-import type { GalleryItem, SeoMetaPayload } from '@/types/content';
+import type {
+    GalleryItem,
+    PaginatedData,
+    SeoMetaPayload,
+} from '@/types/content';
 import { formatDate } from '@/utils/date';
 import { thumbUrl, useOriginal } from '@/utils/thumb';
 
 defineOptions({ layout: AppLayout });
 
 const props = defineProps<{
-    items: {
-        data: GalleryItem[];
-        current_page: number;
-        last_page: number;
-        prev_page_url: string | null;
-        next_page_url: string | null;
-    };
+    items: PaginatedData<GalleryItem>;
     categories: string[];
     category: string;
+    q: string;
     seo: SeoMetaPayload;
 }>();
+
+function href(
+    change: { category?: string; q?: string; page?: number } = {},
+): string {
+    const {
+        category,
+        q,
+        page = 1,
+    } = {
+        category: props.category,
+        q: props.q,
+        ...change,
+    };
+    const query: Record<string, string | number> = {};
+    if (q) query.q = q;
+    if (category) query.category = category;
+    if (page > 1) query.page = page;
+    return index.url(Object.keys(query).length ? { query } : undefined);
+}
+
+const search = useDebouncedSearch(
+    () => props.q,
+    (q) =>
+        router.get(
+            href({ q }),
+            {},
+            {
+                preserveState: true,
+                preserveScroll: true,
+                replace: true,
+                only: ['items', 'categories', 'category', 'q'],
+            },
+        ),
+);
 
 const selectedIndex = ref<number | null>(null);
 const selected = computed(() =>
@@ -74,15 +110,23 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleKeydown));
             </h1>
         </div>
 
+        <div class="mt-8">
+            <SearchBox
+                v-model="search"
+                label="Cari foto galeri"
+                placeholder="Cari judul foto atau kategori..."
+            />
+        </div>
+
         <nav
             v-if="categories.length"
-            class="mt-8 flex flex-wrap gap-2"
+            class="mt-4 flex flex-wrap gap-2"
             aria-label="Filter kategori"
         >
             <Link
                 v-for="c in ['', ...categories]"
                 :key="c"
-                :href="index.url(c ? { query: { category: c } } : undefined)"
+                :href="href({ category: c, page: 1 })"
                 preserve-scroll
                 :aria-current="category === c ? 'true' : undefined"
                 :class="[
@@ -100,7 +144,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleKeydown));
             v-if="!items.data.length"
             class="mt-12 text-center text-sm text-white/50"
         >
-            Belum ada foto.
+            {{
+                q || category ? 'Tidak ada foto yang cocok.' : 'Belum ada foto.'
+            }}
         </p>
 
         <ul class="mt-8 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
@@ -135,29 +181,12 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleKeydown));
             </li>
         </ul>
 
-        <nav
-            v-if="items.last_page > 1"
-            aria-label="Halaman galeri"
-            class="mt-10 flex items-center justify-center gap-4 text-[11px] tracking-[.2em] uppercase"
-        >
-            <Link
-                v-if="items.prev_page_url"
-                :href="items.prev_page_url"
-                class="border border-gold/60 px-5 py-2.5 text-gold transition hover:bg-gold hover:text-dark"
-            >
-                Sebelumnya
-            </Link>
-            <span class="text-white/45">
-                {{ items.current_page }} / {{ items.last_page }}
-            </span>
-            <Link
-                v-if="items.next_page_url"
-                :href="items.next_page_url"
-                class="border border-gold/60 px-5 py-2.5 text-gold transition hover:bg-gold hover:text-dark"
-            >
-                Berikutnya
-            </Link>
-        </nav>
+        <PagerNav
+            label="Halaman galeri"
+            :current="items.current_page"
+            :last="items.last_page"
+            :href="(page) => href({ page })"
+        />
 
         <UiDialog
             :open="selected !== null"

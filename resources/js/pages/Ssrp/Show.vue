@@ -3,11 +3,12 @@ import { Link } from '@inertiajs/vue3';
 import { ArrowLeft, ArrowRight, Share2 } from 'lucide-vue-next';
 import { computed } from 'vue';
 import { index, show } from '@/actions/App/Http/Controllers/StoryController';
+import ChatLineText from '@/components/common/ChatLineText.vue';
 import SeoHead from '@/components/common/SeoHead.vue';
 import { useToast } from '@/composables/useToast';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { SeoMetaPayload, Story } from '@/types/content';
-import { parseChatlog, type ChatKind } from '@/utils/chatlog';
+import { parseChatlog } from '@/utils/chatlog';
 import { formatDate } from '@/utils/date';
 import { renderSafeMarkdown } from '@/utils/markdown';
 
@@ -27,13 +28,6 @@ const toast = useToast();
 const narrativeHtml = computed(() =>
     props.story.narrative ? renderSafeMarkdown(props.story.narrative) : '',
 );
-
-const lineClass: Record<ChatKind, string> = {
-    me: 'text-[#c2a2da]',
-    do: 'text-[#9ccc65]',
-    ooc: 'text-white/40',
-    say: 'text-cream',
-};
 
 async function copyShareLink() {
     try {
@@ -71,6 +65,12 @@ async function copyShareLink() {
 
         <article :key="story.id" class="mt-6">
             <div v-reveal>
+                <p
+                    v-if="story.chapter"
+                    class="mb-2 text-[10px] tracking-[.3em] text-white/50 uppercase"
+                >
+                    Chapter {{ story.chapter }}
+                </p>
                 <h1
                     class="font-heading text-4xl font-bold text-gold uppercase sm:text-6xl"
                 >
@@ -108,13 +108,11 @@ async function copyShareLink() {
                     v-if="panel.text"
                     class="space-y-1 px-4 py-3.5 text-sm leading-relaxed break-words"
                 >
-                    <p
+                    <ChatLineText
                         v-for="(line, j) in parseChatlog(panel.text)"
                         :key="j"
-                        :class="lineClass[line.kind]"
-                    >
-                        {{ line.text }}
-                    </p>
+                        :line="line"
+                    />
                 </figcaption>
             </figure>
         </article>

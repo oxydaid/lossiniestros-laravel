@@ -13,6 +13,7 @@ import SeoHead from '@/components/common/SeoHead.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiCard from '@/components/ui/UiCard.vue';
 import UiDialog from '@/components/ui/UiDialog.vue';
+import UiDateInput from '@/components/ui/UiDateInput.vue';
 import UiInput from '@/components/ui/UiInput.vue';
 import UiLabel from '@/components/ui/UiLabel.vue';
 import { useCrudModal } from '@/composables/useCrudModal';
@@ -204,10 +205,9 @@ function confirmDelete() {
                     </div>
                     <div>
                         <UiLabel for="gallery-date">Tanggal</UiLabel>
-                        <UiInput
+                        <UiDateInput
                             id="gallery-date"
                             v-model="form.taken_at"
-                            type="date"
                         />
                     </div>
                 </div>

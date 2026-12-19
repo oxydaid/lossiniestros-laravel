@@ -28,7 +28,7 @@ const PRESET_CONFIG: Record<
         maxBytes: 198 * 1024, // Strictly < 200 KB
         targetMime: 'image/jpeg',
         ext: 'jpg',
-        fillBackground: '#141012',
+        fillBackground: '#000000',
     },
 };
 

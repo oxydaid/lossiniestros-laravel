@@ -131,6 +131,9 @@ class UpdateSiteContentRequest extends FormRequest
             'joinModal.whatsappUrl' => ['sometimes', 'nullable', 'string', 'max:500'],
             'joinModal.discordWebhookUrl' => ['sometimes', 'nullable', 'string', 'max:255', 'regex:#^https://(?:(?:canary|ptb)\.)?discord(?:app)?\.com/api/webhooks/\d+/[\w-]+$#'],
 
+            'leave' => ['sometimes', 'array'],
+            'leave.discordWebhookUrl' => ['sometimes', 'nullable', 'string', 'max:255', 'regex:#^https://(?:(?:canary|ptb)\.)?discord(?:app)?\.com/api/webhooks/\d+/[\w-]+$#'],
+
             'rules' => ['sometimes', 'array'],
             'rules.eyebrow' => ['sometimes', 'nullable', 'string', 'max:160'],
             'rules.titleTop' => ['sometimes', 'required', 'string', 'max:80'],
@@ -171,6 +174,7 @@ class UpdateSiteContentRequest extends FormRequest
         return [
             'theme.*.regex' => 'Warna tema harus berupa kode hex, misalnya #DA4E4E.',
             'joinModal.discordWebhookUrl.regex' => 'URL webhook harus berupa https://discord.com/api/webhooks/...',
+            'leave.discordWebhookUrl.regex' => 'URL webhook harus berupa https://discord.com/api/webhooks/...',
             'territory.zones.*.name.required' => 'Nama zona wajib diisi.',
             'rules.groups.*.title.required' => 'Judul grup rules wajib diisi.',
         ];

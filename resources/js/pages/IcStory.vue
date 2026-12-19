@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { router, useHttp } from '@inertiajs/vue3';
-import { Copy, Sparkles } from 'lucide-vue-next';
+import { router, useHttp, usePage } from '@inertiajs/vue3';
+import { Copy, Sparkles, UserCheck } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import { generate } from '@/actions/App/Http/Controllers/IcStoryController';
+import { updateBio } from '@/actions/App/Http/Controllers/ProfileController';
 import SeoHead from '@/components/common/SeoHead.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiCard from '@/components/ui/UiCard.vue';
@@ -24,6 +25,8 @@ defineProps<{
 }>();
 
 const toast = useToast();
+const page = usePage();
+const isMember = computed(() => page.props.auth?.user?.isMember ?? false);
 
 const form = useHttp<
     {
@@ -107,6 +110,17 @@ function loadExample() {
 function reset() {
     form.resetAndClearErrors();
     markdown.value = '';
+}
+
+function applyToProfile() {
+    if (
+        !window.confirm(
+            'Bio di profil Anda akan diganti dengan cerita ini. Lanjutkan?',
+        )
+    ) {
+        return;
+    }
+    router.post(updateBio(), { bio: markdown.value });
 }
 
 async function copy() {
@@ -365,16 +379,28 @@ const tabClass = (active: boolean) => [
                             Markdown
                         </button>
                     </div>
-                    <UiButton
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        :disabled="!markdown"
-                        @click="copy"
-                    >
-                        <Copy class="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Salin</span>
-                    </UiButton>
+                    <div class="flex gap-2">
+                        <UiButton
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            :disabled="!markdown"
+                            @click="copy"
+                        >
+                            <Copy class="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Salin</span>
+                        </UiButton>
+                        <UiButton
+                            v-if="isMember"
+                            type="button"
+                            size="sm"
+                            :disabled="!markdown"
+                            @click="applyToProfile"
+                        >
+                            <UserCheck class="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Terapkan ke Profil</span>
+                        </UiButton>
+                    </div>
                 </div>
 
                 <div class="mt-4 min-h-[380px] flex-1" aria-live="polite">

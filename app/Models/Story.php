@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 
 /**
  * @property int $id
@@ -15,19 +15,21 @@ use Illuminate\Support\Facades\Cache;
  * @property Carbon|null $story_date
  * @property string $participants
  * @property string $narrative
+ * @property string $cover_url
+ * @property int $panel_count
+ * @property int|null $chapter only present on rows read through chaptered()
  * @property list<array{image_url: string, text: string}> $panels
  */
 #[Fillable(['title', 'story_date', 'participants', 'narrative', 'panels'])]
 class Story extends Model
 {
-    public const SUMMARY_CACHE = 'stories.summaries';
-
     protected static function booted(): void
     {
-        // Covers admin saves and deletes; the 1 h TTL covers a backup restore.
-        $flush = fn () => Cache::forget(self::SUMMARY_CACHE);
-        static::saved($flush);
-        static::deleted($flush);
+        // Keeps the list columns in step with the panels, so lists never have to read the panels.
+        static::saving(function (Story $story): void {
+            $story->cover_url = (string) ($story->panels[0]['image_url'] ?? '');
+            $story->panel_count = count($story->panels);
+        });
     }
 
     /**
@@ -38,6 +40,7 @@ class Story extends Model
         return [
             'story_date' => 'date:Y-m-d',
             'panels' => 'array',
+            'chapter' => 'integer',
         ];
     }
 
@@ -53,17 +56,17 @@ class Story extends Model
     }
 
     /**
-     * @return array{id: int, title: string, story_date: ?string, participants: string, cover_url: string, panel_count: int}
+     * Light list rows (no panels) numbered as chapters: 1 is the oldest story, undated ones come first.
+     * The number is counted over all stories, so filtering a list never renumbers it.
+     *
+     * @return Builder<Story>
      */
-    public function summary(): array
+    public static function chaptered(): Builder
     {
-        return [
-            'id' => $this->id,
-            'title' => $this->title,
-            'story_date' => $this->story_date?->format('Y-m-d'),
-            'participants' => $this->participants,
-            'cover_url' => $this->panels[0]['image_url'] ?? '',
-            'panel_count' => count($this->panels),
-        ];
+        $numbered = DB::table('stories')
+            ->select(['id', 'title', 'story_date', 'participants', 'cover_url', 'panel_count'])
+            ->selectRaw('ROW_NUMBER() OVER (ORDER BY story_date, id) AS chapter');
+
+        return self::query()->fromSub($numbered, 'stories');
     }
 }

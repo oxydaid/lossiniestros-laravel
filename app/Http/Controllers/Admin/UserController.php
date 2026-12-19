@@ -34,7 +34,8 @@ class UserController extends Controller
 
     public function store(UpsertUserRequest $request): RedirectResponse
     {
-        $user = User::query()->create($request->validated() + ['email_verified_at' => now()]);
+        $user = new User($request->validated());
+        $user->forceFill(['email_verified_at' => now()])->save();
 
         return back()->with('toast', ['type' => 'success', 'message' => "User {$user->name} dibuat."]);
     }

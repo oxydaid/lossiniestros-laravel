@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Link, useForm, usePage } from '@inertiajs/vue3';
 import {
+    CalendarOff,
     Camera,
     ExternalLink,
     KeyRound,
@@ -11,6 +12,7 @@ import { computed, ref } from 'vue';
 import { logout } from '@/actions/App/Http/Controllers/Admin/AuthController';
 import { index as panelIndex } from '@/actions/App/Http/Controllers/Admin/GalleryController';
 import { show as publicProfile } from '@/actions/App/Http/Controllers/MemberDirectoryController';
+import { create as leave } from '@/actions/App/Http/Controllers/LeaveController';
 import {
     update,
     updatePassword,
@@ -171,6 +173,13 @@ function savePassword() {
                     >
                         <ExternalLink class="h-3.5 w-3.5" aria-hidden="true" />
                         Lihat profil publik
+                    </Link>
+                    <Link
+                        :href="leave.url()"
+                        class="flex items-center gap-2 rounded border border-white/10 px-3 py-2.5 text-white/70 transition hover:border-gold/50 hover:text-gold"
+                    >
+                        <CalendarOff class="h-3.5 w-3.5" aria-hidden="true" />
+                        Form izin
                     </Link>
                     <Link
                         v-if="page.props.auth?.user?.role === 'officer'"

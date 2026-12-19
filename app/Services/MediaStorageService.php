@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\GalleryItem;
+use App\Models\LeaveRequest;
 use App\Models\Member;
 use App\Models\SiteSetting;
 use App\Models\Story;
@@ -16,6 +17,12 @@ use Illuminate\Support\Str;
 class MediaStorageService
 {
     public const THUMB_WIDTH = 640;
+
+    /** Widest picture kept as uploaded; wider ones are scaled down on the server too. */
+    public const MAX_WIDTH = 1920;
+
+    /** Decoded, a picture takes about 4 bytes a pixel, so one decode stays near 65 MB (measured: 114 MB at 24 MP). */
+    public const MAX_PIXELS = 16_000_000;
 
     private const REMOTE_MAX_BYTES = 8 * 1024 * 1024;
 
@@ -55,7 +62,9 @@ class MediaStorageService
 
         $mime = strtolower(trim(explode(';', (string) $response->header('Content-Type'))[0]));
         $body = $response->body();
-        if (! $response->successful() || ! isset(self::IMAGE_EXTENSIONS[$mime]) || strlen($body) > self::REMOTE_MAX_BYTES) {
+        $size = @getimagesizefromstring($body);
+        if (! $response->successful() || ! isset(self::IMAGE_EXTENSIONS[$mime]) || strlen($body) > self::REMOTE_MAX_BYTES
+            || ($size !== false && $size[0] * $size[1] > self::MAX_PIXELS)) {
             return null;
         }
 
@@ -99,6 +108,7 @@ class MediaStorageService
         $like = '%'.$filename.'%';
 
         return GalleryItem::query()->where('image_url', 'like', $like)->exists()
+            || LeaveRequest::query()->where('proof_url', 'like', $like)->exists()
             || Story::query()->where('panels', 'like', $like)->orWhere('narrative', 'like', $like)->exists()
             || Member::query()->where('avatar_url', 'like', $like)->orWhere('bio', 'like', $like)->exists()
             || SiteSetting::query()->where('data', 'like', $like)->exists();
@@ -110,7 +120,7 @@ class MediaStorageService
     public function makeThumbnail(string $relativePath): bool
     {
         $disk = $this->disk();
-        $source = @imagecreatefromstring((string) $disk->get($relativePath));
+        $source = $this->decode((string) $disk->get($relativePath));
         if ($source === false) {
             return false;
         }
@@ -174,10 +184,64 @@ class MediaStorageService
         $safeBase = Str::limit(Str::slug(pathinfo($originalName, PATHINFO_FILENAME)) ?: 'image', 40, '');
         $filename = sprintf('%d-%s-%s.%s', now()->getTimestampMs(), Str::random(8), $safeBase, $ext);
 
-        $this->disk()->put("{$directory}/{$filename}", $contents);
+        $this->disk()->put("{$directory}/{$filename}", $this->downscaled($contents) ?? $contents);
         $this->makeThumbnail("{$directory}/{$filename}");
 
         return "{$prefix}/{$filename}";
+    }
+
+    /**
+     * Decode a picture unless it is too big to hold in memory. Phone photos carry their rotation
+     * in EXIF, which GD drops when saving, so the pixels are turned upright here.
+     */
+    private function decode(string $contents): \GdImage|false
+    {
+        $size = @getimagesizefromstring($contents);
+        if ($size === false || $size[0] * $size[1] > self::MAX_PIXELS) {
+            return false;
+        }
+
+        $image = @imagecreatefromstring($contents);
+        if ($image === false) {
+            return false;
+        }
+
+        $exif = $size[2] === IMAGETYPE_JPEG && function_exists('exif_read_data')
+            ? @exif_read_data('data://image/jpeg;base64,'.base64_encode($contents))
+            : false;
+        $orientation = is_array($exif) ? ($exif['Orientation'] ?? 1) : 1;
+        $angle = [3 => 180, 6 => -90, 8 => 90][$orientation] ?? 0;
+
+        return $angle === 0 ? $image : (imagerotate($image, $angle, 0) ?: $image);
+    }
+
+    /**
+     * The upload scaled to MAX_WIDTH in its own format, or null when it already fits,
+     * is not a still JPEG/PNG/WebP, or cannot be decoded.
+     */
+    private function downscaled(string $contents): ?string
+    {
+        $size = @getimagesizefromstring($contents);
+        $type = $size === false ? null : $size[2];
+        if ($size === false || $size[0] <= self::MAX_WIDTH || ! in_array($type, [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP], true)) {
+            return null;
+        }
+
+        $source = $this->decode($contents);
+        $scaled = $source === false ? false : imagescale($source, self::MAX_WIDTH);
+        if ($scaled === false) {
+            return null;
+        }
+
+        imagesavealpha($scaled, true);
+        ob_start();
+        match ($type) {
+            IMAGETYPE_JPEG => imagejpeg($scaled, null, 85),
+            IMAGETYPE_PNG => imagepng($scaled),
+            default => imagewebp($scaled, null, 82),
+        };
+
+        return (string) ob_get_clean();
     }
 
     private function extractManagedPath(?string $url): ?string

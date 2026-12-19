@@ -101,8 +101,8 @@ function submit() {
                     Unduh backup
                 </h2>
                 <p class="mt-2 text-sm text-white/60">
-                    Semua konten, divisi, jabatan, anggota, galeri, cerita SSRP
-                    dan pelamar dalam satu file JSON. Formatnya sama dengan
+                    Semua konten, divisi, jabatan, anggota, galeri, cerita SSRP,
+                    pelamar dan pembukuan kas dalam satu file JSON. Formatnya sama dengan
                     versi Vercel, jadi bisa dipulihkan di kedua situs.
                 </p>
             </div>

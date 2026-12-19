@@ -6,22 +6,27 @@ use App\Http\Controllers\Admin\ContentController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DivisionController;
 use App\Http\Controllers\Admin\GalleryController as AdminGalleryController;
+use App\Http\Controllers\Admin\LeaveController as AdminLeaveController;
 use App\Http\Controllers\Admin\MediaUploadController;
 use App\Http\Controllers\Admin\MemberController;
 use App\Http\Controllers\Admin\OrganizationController;
 use App\Http\Controllers\Admin\RankController;
-use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\RecruitmentController as AdminRecruitmentController;
 use App\Http\Controllers\Admin\StoryController as AdminStoryController;
+use App\Http\Controllers\Admin\TreasuryTransactionController;
+use App\Http\Controllers\Admin\TreasuryWeekController;
+use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\IcStoryController;
+use App\Http\Controllers\LeaveController;
 use App\Http\Controllers\MemberDirectoryController;
 use App\Http\Controllers\OrganizationPageController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RecruitmentController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\StoryController;
+use App\Http\Controllers\TreasuryController;
 use App\Http\Requests\Admin\LoginRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -34,18 +39,25 @@ Route::get('/rules', [OrganizationPageController::class, 'rules'])->name('rules'
 Route::get('/gallery', [GalleryController::class, 'index'])->name('gallery.index');
 Route::get('/ssrp', [StoryController::class, 'index'])->name('ssrp.index');
 Route::get('/ssrp/{story}', [StoryController::class, 'show'])->whereNumber('story')->name('ssrp.show');
+Route::get('/treasury', [TreasuryController::class, 'index'])->name('treasury.index');
+Route::get('/treasury/deposits', [TreasuryController::class, 'deposits'])->name('treasury.deposits');
+Route::get('/treasury/cash', [TreasuryController::class, 'cash'])->name('treasury.cash');
+Route::get('/treasury/inventory', [TreasuryController::class, 'inventory'])->name('treasury.inventory');
 Route::post('/recruitment', [RecruitmentController::class, 'store'])
     ->middleware('throttle:recruitment')
     ->name('recruitment.store');
-Route::get('/story-generator', [IcStoryController::class, 'show'])->name('ic-story.show');
-Route::post('/story-generator', [IcStoryController::class, 'generate'])
-    ->middleware('throttle:ic-story')
-    ->name('ic-story.generate');
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 
 Route::middleware('auth')->group(function (): void {
     Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');
     Route::post('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::post('/profile/bio', [ProfileController::class, 'updateBio'])->name('profile.bio');
+    Route::get('/leave', [LeaveController::class, 'create'])->name('leave.create');
+    Route::post('/leave', [LeaveController::class, 'store'])->middleware('throttle:leave')->name('leave.store');
+    Route::get('/story-generator', [IcStoryController::class, 'show'])->name('ic-story.show');
+    Route::post('/story-generator', [IcStoryController::class, 'generate'])
+        ->middleware('throttle:ic-story')
+        ->name('ic-story.generate');
     Route::put('/profile/password', [ProfileController::class, 'updatePassword'])
         ->middleware('throttle:6,1')
         ->name('profile.password');
@@ -79,6 +91,16 @@ Route::prefix('admin')->group(function (): void {
         Route::get('/recruitment', [AdminRecruitmentController::class, 'index'])->name('admin.recruitment.index');
         Route::put('/recruitment/{application}', [AdminRecruitmentController::class, 'update'])->name('admin.recruitment.update');
         Route::delete('/recruitment/{application}', [AdminRecruitmentController::class, 'destroy'])->name('admin.recruitment.destroy');
+        Route::get('/leaves', [AdminLeaveController::class, 'index'])->name('admin.leaves.index');
+        Route::get('/treasury/weeks', [TreasuryWeekController::class, 'index'])->name('admin.treasury.weeks.index');
+        Route::post('/treasury/weeks', [TreasuryWeekController::class, 'store'])->name('admin.treasury.weeks.store');
+        Route::put('/treasury/weeks/{week}', [TreasuryWeekController::class, 'update'])->name('admin.treasury.weeks.update');
+        Route::post('/treasury/weeks/{week}/members', [TreasuryWeekController::class, 'addMembers'])->name('admin.treasury.weeks.members');
+        Route::put('/treasury/weeks/{week}/deposits', [TreasuryWeekController::class, 'updateDeposits'])->name('admin.treasury.weeks.deposits');
+        Route::get('/treasury/cash', [TreasuryTransactionController::class, 'cash'])->name('admin.treasury.cash');
+        Route::get('/treasury/inventory', [TreasuryTransactionController::class, 'inventory'])->name('admin.treasury.inventory');
+        Route::post('/treasury/transactions', [TreasuryTransactionController::class, 'store'])->name('admin.treasury.transactions.store');
+        Route::put('/treasury/transactions/{transaction}', [TreasuryTransactionController::class, 'update'])->name('admin.treasury.transactions.update');
         Route::post('/media', [MediaUploadController::class, 'store'])->name('admin.media.store');
     });
 
@@ -110,6 +132,15 @@ Route::prefix('admin')->group(function (): void {
         Route::post('/ranks', [RankController::class, 'store'])->name('admin.ranks.store');
         Route::put('/ranks/{rank}', [RankController::class, 'update'])->name('admin.ranks.update');
         Route::delete('/ranks/{rank}', [RankController::class, 'destroy'])->name('admin.ranks.destroy');
+
+        Route::delete('/leaves/{leave}', [AdminLeaveController::class, 'destroy'])->name('admin.leaves.destroy');
+
+        // Officers keep the books; only admins can erase from them.
+        Route::delete('/treasury/weeks/{week}', [TreasuryWeekController::class, 'destroy'])->name('admin.treasury.weeks.destroy');
+        Route::delete('/treasury/weeks/{week}/deposits/{deposit}', [TreasuryWeekController::class, 'destroyDeposit'])
+            ->scopeBindings()
+            ->name('admin.treasury.deposits.destroy');
+        Route::delete('/treasury/transactions/{transaction}', [TreasuryTransactionController::class, 'destroy'])->name('admin.treasury.transactions.destroy');
 
         Route::get('/backup', [BackupController::class, 'index'])->name('admin.backup.index');
         Route::get('/backup/download', [BackupController::class, 'download'])->name('admin.backup.download');

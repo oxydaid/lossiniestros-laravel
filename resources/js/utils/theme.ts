@@ -1,9 +1,9 @@
 import type { ThemePalette } from '@/types/content';
 
 export const DEFAULT_THEME_PALETTE: ThemePalette = {
-    dark: '#141012',
-    surface: '#1F181B',
-    surface2: '#2B2024',
+    dark: '#000000',
+    surface: '#121212',
+    surface2: '#363636',
     accent: '#9D2A2A',
     gold: '#DA4E4E',
     cream: '#F0E6E8',
@@ -21,7 +21,7 @@ export const THEME_PRESETS: ThemePreset[] = [
     {
         id: 'brandall-red',
         name: 'Brandall Red (Default)',
-        description: "Merah darah di atas hitam, sesuai emblem The Brandall's 94th.",
+        description: "Merah darah di atas hitam pekat, sesuai emblem The Brandall's 94th.",
         palette: { ...DEFAULT_THEME_PALETTE },
     },
     {

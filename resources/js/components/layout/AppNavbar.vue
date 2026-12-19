@@ -7,13 +7,18 @@ import {
     Compass,
     Home,
     Images,
+    CalendarOff,
+    Landmark,
     Layers,
+    ListChecks,
     MapPin,
     Menu,
+    Package,
     PenLine,
     ScrollText,
     Shield,
     Users,
+    Wallet,
     X,
 } from 'lucide-vue-next';
 import {
@@ -32,8 +37,15 @@ import {
     rules as rulesPage,
     structure as structurePage,
 } from '@/actions/App/Http/Controllers/OrganizationPageController';
+import { create as leave } from '@/actions/App/Http/Controllers/LeaveController';
 import { show as profile } from '@/actions/App/Http/Controllers/ProfileController';
 import { index as storiesIndex } from '@/actions/App/Http/Controllers/StoryController';
+import {
+    cash as treasuryCash,
+    deposits as treasuryDeposits,
+    index as treasuryIndex,
+    inventory as treasuryInventory,
+} from '@/actions/App/Http/Controllers/TreasuryController';
 import UiSheet from '@/components/ui/UiSheet.vue';
 import { useJoinModal } from '@/composables/useJoinModal';
 
@@ -84,10 +96,33 @@ const pageGroups = [
             { href: icStory.url(), label: 'IC Story Generator', icon: PenLine },
         ],
     },
+    {
+        label: 'Kas',
+        links: [
+            {
+                href: treasuryIndex.url(),
+                label: 'Dashboard Kas',
+                icon: Landmark,
+            },
+            {
+                href: treasuryDeposits.url(),
+                label: 'Setoran Mingguan',
+                icon: ListChecks,
+            },
+            { href: treasuryCash.url(), label: 'Arus Kas', icon: Wallet },
+            {
+                href: treasuryInventory.url(),
+                label: 'Inventaris',
+                icon: Package,
+            },
+        ],
+    },
 ] as const;
 
 const isActive = (href: string) =>
-    currentPath.value === href || currentPath.value.startsWith(`${href}/`);
+    currentPath.value === href ||
+    // The other treasury pages have their own link.
+    (href !== treasuryIndex.url() && currentPath.value.startsWith(`${href}/`));
 
 function handleScroll() {
     isScrolled.value = window.scrollY > 24;
@@ -282,6 +317,13 @@ function handleJoinClick() {
                 >
                     Profil Saya
                 </Link>
+                <Link
+                    v-if="isMember"
+                    :href="leave.url()"
+                    class="hidden text-[10px] tracking-[.18em] whitespace-nowrap text-white/70 uppercase transition hover:text-gold md:inline-flex"
+                >
+                    Form Izin
+                </Link>
                 <button
                     type="button"
                     class="hidden cursor-pointer border border-gold/60 px-4 py-2 text-[10px] tracking-[.18em] whitespace-nowrap text-gold uppercase transition hover:bg-gold hover:text-dark sm:inline-flex"
@@ -329,7 +371,7 @@ function handleJoinClick() {
             <nav
                 id="mobile-nav-sidebar"
                 aria-label="Mobile Navigation"
-                class="flex-1 space-y-1.5 overflow-y-auto p-4 text-xs tracking-[.18em] text-white/80 uppercase"
+                class="flex-1 space-y-1.5 overflow-y-auto overscroll-contain p-4 text-xs tracking-[.18em] text-white/80 uppercase"
             >
                 <Link
                     :href="homeIndex.url()"
@@ -360,6 +402,14 @@ function handleJoinClick() {
                 >
                     <Users class="h-4 w-4 text-gold" aria-hidden="true" />
                     <span>Profil Saya</span>
+                </Link>
+                <Link
+                    v-if="isMember"
+                    :href="leave.url()"
+                    class="flex items-center gap-3 rounded-md px-3 py-2.5 transition hover:bg-white/5 hover:text-gold"
+                >
+                    <CalendarOff class="h-4 w-4 text-gold" aria-hidden="true" />
+                    <span>Form Izin</span>
                 </Link>
                 <template v-for="group in pageGroups" :key="group.label">
                     <p

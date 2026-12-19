@@ -19,6 +19,8 @@ class GalleryController extends Controller
     public function index(Request $request): Response
     {
         $category = $request->string('category')->toString();
+        $search = trim($request->string('q')->toString());
+        $like = '%'.addcslashes($search, '%_\\').'%';
         $content = $this->siteContent->getContent();
         $brand = (string) data_get($content, 'brand.name');
         $seo = $this->seo->forPage(
@@ -31,11 +33,15 @@ class GalleryController extends Controller
         return Inertia::render('Gallery/Index', [
             'items' => GalleryItem::query()
                 ->when($category !== '', fn ($query) => $query->where('category', $category))
+                ->when($search !== '', fn ($query) => $query->where(
+                    fn ($match) => $match->where('title', 'like', $like)->orWhere('category', 'like', $like),
+                ))
                 ->latest('id')
                 ->paginate(24, ['id', 'title', 'image_url', 'category', 'taken_at'])
                 ->withQueryString(),
             'categories' => GalleryItem::query()->where('category', '!=', '')->distinct()->orderBy('category')->pluck('category'),
             'category' => $category,
+            'q' => $search,
             'seo' => $seo,
         ])->withViewData(['seo' => $seo]);
     }

@@ -1,11 +1,14 @@
 <?php
 
+use App\Models\Member;
+use App\Models\User;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function (): void {
     Cache::flush();
+    $this->actingAs(User::factory()->create());
     config(['services.ai.url' => 'https://gateway.yupi.ai.id/v1', 'services.ai.key' => 'test-key', 'services.ai.model' => 'test-model']);
 });
 
@@ -69,7 +72,7 @@ it('reports an AI failure without leaking details', function (): void {
         ->assertJsonPath('message', 'AI sedang bermasalah. Coba lagi nanti.');
 });
 
-it('limits each visitor to five stories an hour', function (): void {
+it('limits each visitor to five stories per account', function (): void {
     Http::fake(['*' => Http::response(aiReply('ok'))]);
 
     foreach (range(1, 5) as $i) {
@@ -100,4 +103,25 @@ it('stays disabled without an API key', function (): void {
         ->where('available', false));
     $this->postJson(route('ic-story.generate'), storyInput())->assertStatus(503);
     Http::assertNothingSent();
+});
+
+it('keeps the generator for logged-in users', function (): void {
+    Http::fake();
+    auth()->logout();
+
+    $this->postJson(route('ic-story.generate'), storyInput())->assertUnauthorized();
+    $this->get(route('ic-story.show'))->assertRedirect(route('login'));
+    Http::assertNothingSent();
+});
+
+it('applies a generated story to the member profile', function (): void {
+    $member = Member::factory()->create(['bio' => 'lama']);
+    $user = User::factory()->create(['member_id' => $member->id, 'role' => 'member']);
+
+    $this->actingAs($user)->post(route('profile.bio'), ['bio' => "## Akar\nCerita"])
+        ->assertRedirect(route('profile.show'));
+    expect($member->fresh()->bio)->toBe("## Akar\nCerita");
+
+    $this->actingAs($user)->post(route('profile.bio'), ['bio' => ''])->assertSessionHasErrors('bio');
+    expect($member->fresh()->bio)->toBe("## Akar\nCerita");
 });

@@ -1,39 +1,69 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
-import { Search, X } from 'lucide-vue-next';
-import { computed, ref } from 'vue';
-import { show } from '@/actions/App/Http/Controllers/StoryController';
+import { Link, router } from '@inertiajs/vue3';
+import { index, show } from '@/actions/App/Http/Controllers/StoryController';
+import PagerNav from '@/components/common/PagerNav.vue';
+import SearchBox from '@/components/common/SearchBox.vue';
 import SeoHead from '@/components/common/SeoHead.vue';
+import { useDebouncedSearch } from '@/composables/useDebouncedSearch';
 import AppLayout from '@/layouts/AppLayout.vue';
-import type { SeoMetaPayload, StorySummary } from '@/types/content';
+import type {
+    PaginatedData,
+    SeoMetaPayload,
+    StorySummary,
+} from '@/types/content';
 import { formatDate } from '@/utils/date';
 import { thumbUrl, useOriginal } from '@/utils/thumb';
 
 defineOptions({ layout: AppLayout });
 
+type Filters = { q: string; year: string; order: 'newest' | 'oldest' };
+
 const props = defineProps<{
-    stories: StorySummary[];
+    stories: PaginatedData<StorySummary>;
+    years: string[];
+    filters: Filters;
     seo: SeoMetaPayload;
 }>();
 
-const search = ref('');
-const selectedYear = ref('ALL');
+function href(change: Partial<Filters> & { page?: number } = {}): string {
+    const { page = 1, ...filters } = { ...props.filters, ...change };
+    const query: Record<string, string | number> = {};
+    if (filters.q) query.q = filters.q;
+    if (filters.year) query.year = filters.year;
+    if (filters.order !== 'newest') query.order = filters.order;
+    if (page > 1) query.page = page;
+    return index.url(Object.keys(query).length ? { query } : undefined);
+}
 
-const years = computed(() =>
-    [...new Set(props.stories.flatMap((s) => s.story_date?.slice(0, 4) ?? []))]
-        .sort()
-        .reverse(),
+function visit(change: Partial<Filters>) {
+    router.get(
+        href(change),
+        {},
+        {
+            preserveState: true,
+            preserveScroll: true,
+            replace: true,
+            only: ['stories', 'years', 'filters'],
+        },
+    );
+}
+
+const search = useDebouncedSearch(
+    () => props.filters.q,
+    (q) => visit({ q }),
 );
 
-const filtered = computed(() => {
-    const q = search.value.trim().toLowerCase();
-    return props.stories.filter(
-        (s) =>
-            (selectedYear.value === 'ALL' ||
-                s.story_date?.startsWith(selectedYear.value)) &&
-            `${s.title} ${s.participants}`.toLowerCase().includes(q),
-    );
-});
+const orders = [
+    { value: 'newest', label: 'Terbaru' },
+    { value: 'oldest', label: 'Dari Chapter 1' },
+] as const;
+
+const chip = (active: boolean) => [
+    'cursor-pointer border px-3.5 py-2 text-[10px] tracking-[.2em] uppercase transition',
+    active
+        ? 'border-gold bg-gold font-bold text-dark'
+        : 'border-white/15 text-white/65 hover:border-gold',
+];
 </script>
 
 <template>
@@ -51,31 +81,32 @@ const filtered = computed(() => {
             </h1>
         </div>
 
-        <div
-            v-if="stories.length"
-            class="mt-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-center"
-        >
-            <div class="relative max-w-md flex-1">
-                <Search
-                    class="absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-white/40"
-                    aria-hidden="true"
-                />
-                <input
+        <div class="mt-8 flex flex-col gap-4">
+            <div
+                class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center"
+            >
+                <SearchBox
                     v-model="search"
-                    type="search"
-                    aria-label="Cari cerita SSRP"
+                    label="Cari cerita SSRP"
                     placeholder="Cari judul episode atau nama partisipan..."
-                    class="w-full border border-white/15 bg-surface py-2.5 pr-9 pl-10 text-sm text-cream transition outline-none focus:border-gold"
                 />
-                <button
-                    v-if="search"
-                    type="button"
-                    class="absolute top-1/2 right-2.5 -translate-y-1/2 cursor-pointer text-white/45 hover:text-gold"
-                    aria-label="Hapus pencarian"
-                    @click="search = ''"
+
+                <div
+                    class="flex flex-wrap gap-2"
+                    role="group"
+                    aria-label="Urutan cerita"
                 >
-                    <X class="h-4 w-4" />
-                </button>
+                    <button
+                        v-for="order in orders"
+                        :key="order.value"
+                        type="button"
+                        :aria-pressed="filters.order === order.value"
+                        :class="chip(filters.order === order.value)"
+                        @click="visit({ order: order.value })"
+                    >
+                        {{ order.label }}
+                    </button>
+                </div>
             </div>
 
             <div
@@ -85,41 +116,34 @@ const filtered = computed(() => {
                 aria-label="Filter tahun"
             >
                 <button
-                    v-for="year in ['ALL', ...years]"
+                    v-for="year in ['', ...years]"
                     :key="year"
                     type="button"
-                    :aria-pressed="selectedYear === year"
-                    :class="[
-                        'cursor-pointer border px-3.5 py-2 text-[10px] tracking-[.2em] uppercase transition',
-                        selectedYear === year
-                            ? 'border-gold bg-gold font-bold text-dark'
-                            : 'border-white/15 text-white/65 hover:border-gold',
-                    ]"
-                    @click="selectedYear = year"
+                    :aria-pressed="filters.year === year"
+                    :class="chip(filters.year === year)"
+                    @click="visit({ year })"
                 >
-                    {{ year === 'ALL' ? 'Semua' : year }}
+                    {{ year || 'Semua' }}
                 </button>
             </div>
         </div>
 
         <p
-            v-if="!stories.length"
+            v-if="!stories.data.length"
             class="mt-12 text-center text-sm text-white/50"
         >
-            Belum ada cerita.
-        </p>
-        <p
-            v-else-if="!filtered.length"
-            class="mt-12 text-center text-sm text-white/50"
-        >
-            Tidak ada cerita yang cocok dengan pencarian Anda.
+            {{
+                filters.q || filters.year
+                    ? 'Tidak ada cerita yang cocok dengan pencarian Anda.'
+                    : 'Belum ada cerita.'
+            }}
         </p>
 
         <ul v-else class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             <li
-                v-for="(story, index) in filtered"
+                v-for="(story, i) in stories.data"
                 :key="story.id"
-                v-reveal="(index % 3) * 100"
+                v-reveal="(i % 3) * 100"
             >
                 <Link
                     :href="show.url(story.id)"
@@ -135,7 +159,12 @@ const filtered = computed(() => {
                     />
                     <span class="block p-4">
                         <span
-                            class="block font-heading text-2xl text-cream uppercase group-hover:text-gold"
+                            class="block text-[10px] tracking-[.25em] text-gold uppercase"
+                        >
+                            Chapter {{ story.chapter }}
+                        </span>
+                        <span
+                            class="mt-1 block font-heading text-2xl text-cream uppercase group-hover:text-gold"
                         >
                             {{ story.title }}
                         </span>
@@ -161,5 +190,12 @@ const filtered = computed(() => {
                 </Link>
             </li>
         </ul>
+
+        <PagerNav
+            label="Halaman cerita"
+            :current="stories.current_page"
+            :last="stories.last_page"
+            :href="(page) => href({ page })"
+        />
     </main>
 </template>

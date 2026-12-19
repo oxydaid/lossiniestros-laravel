@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Rules\ImagePixels;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rules\File;
 
@@ -22,7 +23,7 @@ class UpdateProfileRequest extends FormRequest
         return [
             'ic_name' => ['required', 'string', 'max:120'],
             'bio' => ['nullable', 'string', 'max:20000'],
-            'avatar' => ['nullable', File::types(['jpg', 'jpeg', 'png', 'webp', 'avif'])->max((int) config('media.presets.default.max_kb', 4096))],
+            'avatar' => ['nullable', File::types(['jpg', 'jpeg', 'png', 'webp', 'avif'])->max((int) config('media.presets.default.max_kb', 4096)), new ImagePixels],
         ];
     }
 

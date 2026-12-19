@@ -83,6 +83,7 @@ it('restores a Vercel backup, keeping ids and copying Vercel Blob pictures', fun
         ->and(Rank::sole()->name)->toBe('Boss')
         ->and(GalleryItem::sole()->taken_at)->toBeNull()
         ->and(Story::sole()->panels)->toBe([['image_url' => '/a.webp', 'text' => '']])
+        ->and(Story::sole())->cover_url->toBe('/a.webp')->panel_count->toBe(1)
         ->and(RecruitmentApplication::sole()->status)->toBe('pending');
 
     $content = app(SiteContentService::class)->getContent();

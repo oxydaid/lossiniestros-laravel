@@ -5,20 +5,27 @@ namespace App\Http\Controllers;
 use App\Models\Story;
 use App\Services\SeoMetaBuilder;
 use App\Services\SiteContentService;
-use Illuminate\Support\Facades\Cache;
+use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class StoryController extends Controller
 {
+    private const PER_PAGE = 12;
+
     public function __construct(
         private readonly SiteContentService $siteContent,
         private readonly SeoMetaBuilder $seo,
     ) {}
 
-    public function index(): Response
+    public function index(Request $request): Response
     {
+        $search = trim($request->string('q')->toString());
+        $year = preg_match('/^\d{4}$/', $request->string('year')->toString()) ? $request->string('year')->toString() : '';
+        $order = $request->query('order') === 'oldest' ? 'oldest' : 'newest';
+        $like = '%'.addcslashes($search, '%_\\').'%';
+
         $content = $this->siteContent->getContent();
         $brand = (string) data_get($content, 'brand.name');
         $seo = $this->seo->forPage(
@@ -29,8 +36,17 @@ class StoryController extends Controller
         );
 
         return Inertia::render('Ssrp/Index', [
-            // Summaries read every panel's JSON; keep them cached (Story::flushSummaries on write).
-            'stories' => Cache::remember(Story::SUMMARY_CACHE, 3600, fn (): array => Story::query()->newest()->get()->map(fn (Story $story): array => $story->summary())->all()),
+            // Reads only the light columns; the chapter number is global, so a search never renumbers.
+            'stories' => Story::chaptered()
+                ->when($search !== '', fn ($query) => $query->where(
+                    fn ($match) => $match->where('title', 'like', $like)->orWhere('participants', 'like', $like),
+                ))
+                ->when($year !== '', fn ($query) => $query->whereBetween('story_date', ["{$year}-01-01", "{$year}-12-31"]))
+                ->orderBy('chapter', $order === 'oldest' ? 'asc' : 'desc')
+                ->paginate(self::PER_PAGE, ['id', 'title', 'story_date', 'participants', 'cover_url', 'panel_count', 'chapter'])
+                ->withQueryString(),
+            'years' => Story::query()->whereNotNull('story_date')->selectRaw('distinct substr(story_date, 1, 4) as year')->orderByDesc('year')->pluck('year'),
+            'filters' => ['q' => $search, 'year' => $year, 'order' => $order],
             'seo' => $seo,
         ])->withViewData(['seo' => $seo]);
     }
@@ -50,15 +66,14 @@ class StoryController extends Controller
             $story->panels[0]['image_url'] ?? '',
         );
 
-        // Ordered newest first, so the next array entry is the previous episode.
-        $all = Story::query()->newest()->get(['id', 'title'])->values();
-        $index = $all->search(fn (Story $other): bool => $other->id === $story->id);
+        $chapter = (int) Story::chaptered()->whereKey($story->id)->value('chapter');
+        $neighbours = Story::chaptered()->whereIn('chapter', [$chapter - 1, $chapter + 1])->get(['id', 'title', 'chapter'])->keyBy('chapter');
 
         return Inertia::render('Ssrp/Show', [
             'story' => $story->only(['id', 'title', 'participants', 'narrative', 'panels'])
-                + ['story_date' => $story->story_date?->format('Y-m-d')],
-            'previous' => $all->get($index + 1)?->only(['id', 'title']),
-            'next' => $index > 0 ? $all->get($index - 1)?->only(['id', 'title']) : null,
+                + ['story_date' => $story->story_date?->format('Y-m-d'), 'chapter' => $chapter],
+            'previous' => $neighbours->get($chapter - 1)?->only(['id', 'title']),
+            'next' => $neighbours->get($chapter + 1)?->only(['id', 'title']),
             'seo' => $seo,
         ])->withViewData(['seo' => $seo]);
     }

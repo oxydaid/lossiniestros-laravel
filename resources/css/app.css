@@ -5,9 +5,9 @@
 @source '../../storage/framework/views/*.php';
 
 @theme {
-    --color-dark: #141012;
-    --color-surface: #1f181b;
-    --color-surface2: #2b2024;
+    --color-dark: #000000;
+    --color-surface: #121212;
+    --color-surface2: #363636;
     --color-accent: #9d2a2a;
     --color-gold: #da4e4e;
     --color-cream: #f0e6e8;
@@ -18,7 +18,19 @@
 }
 
 @layer base {
+    * {
+        scrollbar-width: thin;
+        scrollbar-color: color-mix(in srgb, var(--color-gold) 55%, transparent)
+            transparent;
+    }
+
     html {
+        scrollbar-color: color-mix(
+                in srgb,
+                var(--color-gold) 55%,
+                var(--color-dark)
+            )
+            var(--color-dark);
         scroll-behavior: smooth;
         scroll-padding-top: 90px;
         background-color: var(--color-dark);

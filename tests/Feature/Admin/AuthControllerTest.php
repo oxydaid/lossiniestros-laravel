@@ -2,9 +2,11 @@
 
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Route;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function (): void {
@@ -92,6 +94,28 @@ describe('login and logout', function (): void {
         ])->assertSessionHasErrors('login');
 
         $this->assertGuest();
+    });
+
+    it('rate limits one IP guessing across many usernames', function (): void {
+        for ($i = 0; $i < 20; $i++) {
+            $this->post(route('admin.login.store'), ['login' => "user{$i}", 'password' => 'x'])
+                ->assertSessionHasErrors('login');
+        }
+
+        User::factory()->create(['name' => 'fresh', 'password' => Hash::make('correct-password')]);
+
+        $this->post(route('admin.login.store'), ['login' => 'fresh', 'password' => 'correct-password']);
+
+        $this->assertGuest();
+    });
+
+    it('sees the visitor behind a trusted proxy, and ignores the header without one', function (): void {
+        Route::get('/_ip', fn (Request $request): string => (string) $request->ip());
+        $visit = fn () => $this->get('/_ip', ['X-Forwarded-For' => '203.0.113.9']);
+
+        $visit()->assertContent('127.0.0.1');
+        config(['trustedproxy.proxies' => '10.0.0.1, 127.0.0.1']);
+        $visit()->assertContent('203.0.113.9');
     });
 
     it('seeds default admin account that authenticates with username or email', function (): void {
