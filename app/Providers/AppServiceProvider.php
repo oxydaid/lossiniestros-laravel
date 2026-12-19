@@ -85,6 +85,12 @@ class AppServiceProvider extends ServiceProvider
             Limit::perDay(100)->by('ic-story|all'),
         ]);
 
+        // Tidying a bio also spends AI quota: 5 per account a day, 100 for the whole site.
+        RateLimiter::for('bio-tidy', fn (Request $request): array => [
+            Limit::perDay(5)->by('bio-tidy|'.$request->user()?->id),
+            Limit::perDay(100)->by('bio-tidy|all'),
+        ]);
+
         Gate::define('admin', fn (User $user): bool => $user->role === 'admin');
         Gate::define('panel', fn (User $user): bool => in_array($user->role, ['admin', 'officer'], true));
 

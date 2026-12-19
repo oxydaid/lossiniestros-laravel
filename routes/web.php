@@ -52,6 +52,9 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');
     Route::post('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::post('/profile/bio', [ProfileController::class, 'updateBio'])->name('profile.bio');
+    Route::post('/profile/bio/tidy', [ProfileController::class, 'tidyBio'])
+        ->middleware('throttle:bio-tidy')
+        ->name('profile.bio.tidy');
     Route::get('/leave', [LeaveController::class, 'create'])->name('leave.create');
     Route::post('/leave', [LeaveController::class, 'store'])->middleware('throttle:leave')->name('leave.store');
     Route::get('/story-generator', [IcStoryController::class, 'show'])->name('ic-story.show');

@@ -125,3 +125,48 @@ it('applies a generated story to the member profile', function (): void {
     $this->actingAs($user)->post(route('profile.bio'), ['bio' => ''])->assertSessionHasErrors('bio');
     expect($member->fresh()->bio)->toBe("## Akar\nCerita");
 });
+
+it('tidies a member bio into Markdown', function (): void {
+    Http::fake(['*' => Http::response(aiReply("## Akar\nMateo lahir di **El Corona**."))]);
+
+    $this->postJson(route('profile.bio.tidy'), ['bio' => 'mateo lahir di el corona'])
+        ->assertOk()
+        ->assertExactJson(['markdown' => "## Akar\nMateo lahir di **El Corona**."]);
+
+    Http::assertSent(fn ($request) => $request['messages'][1]['content'] === 'mateo lahir di el corona'
+        && str_contains($request['messages'][0]['content'], 'jangan menambah fakta'));
+});
+
+it('refuses to replace a bio with a half-finished answer', function (): void {
+    Http::fake(['*' => Http::response(aiReply('## Akar', 'length'))]);
+
+    $this->postJson(route('profile.bio.tidy'), ['bio' => 'cerita'])->assertStatus(502);
+});
+
+it('only tidies a bio of 1 to 3000 characters', function (): void {
+    Http::fake();
+
+    $this->postJson(route('profile.bio.tidy'), ['bio' => ''])->assertUnprocessable();
+    $this->postJson(route('profile.bio.tidy'), ['bio' => str_repeat('a', 3001)])->assertUnprocessable();
+    Http::assertNothingSent();
+});
+
+it('limits bio tidying to 5 a day per account', function (): void {
+    Http::fake(['*' => Http::response(aiReply('## Akar'))]);
+
+    foreach (range(1, 5) as $_) {
+        $this->postJson(route('profile.bio.tidy'), ['bio' => 'cerita'])->assertOk();
+    }
+    $this->postJson(route('profile.bio.tidy'), ['bio' => 'cerita'])->assertTooManyRequests();
+
+    $this->actingAs(User::factory()->create())
+        ->postJson(route('profile.bio.tidy'), ['bio' => 'cerita'])->assertOk();
+});
+
+it('asks the AI for catchy bullet titles, not a generic label', function (): void {
+    Http::fake(['*' => Http::response(aiReply('## Akar'))]);
+
+    $this->postJson(route('ic-story.generate'), storyInput())->assertOk();
+
+    Http::assertSent(fn ($request) => str_contains($request['messages'][0]['content'], 'Jangan pernah menulis kata "Label"'));
+});

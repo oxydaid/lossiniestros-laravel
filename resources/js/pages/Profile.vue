@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Link, useForm, usePage } from '@inertiajs/vue3';
+import { Link, router, useForm, useHttp, usePage } from '@inertiajs/vue3';
 import {
     CalendarOff,
     Camera,
@@ -7,6 +7,7 @@ import {
     KeyRound,
     LogOut,
     Shield,
+    Sparkles,
 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import { logout } from '@/actions/App/Http/Controllers/Admin/AuthController';
@@ -14,6 +15,7 @@ import { index as panelIndex } from '@/actions/App/Http/Controllers/Admin/Galler
 import { show as publicProfile } from '@/actions/App/Http/Controllers/MemberDirectoryController';
 import { create as leave } from '@/actions/App/Http/Controllers/LeaveController';
 import {
+    tidyBio,
     update,
     updatePassword,
 } from '@/actions/App/Http/Controllers/ProfileController';
@@ -36,6 +38,8 @@ const props = defineProps<{
         Member,
         'id' | 'ic_name' | 'avatar_url' | 'bio' | 'rank' | 'division'
     >;
+    tidyQuota: { remaining: number; max: number };
+    tidyAvailable: boolean;
     seo: SeoMetaPayload;
 }>();
 
@@ -70,6 +74,41 @@ async function pickAvatar(event: Event) {
             err instanceof Error ? err.message : 'Gagal memproses foto.',
         );
     }
+}
+
+const tidy = useHttp<{ bio: string }, { markdown: string }>({ bio: '' });
+const bioBeforeTidy = ref<string | null>(null);
+
+function tidyWithAi() {
+    tidy.bio = form.bio;
+    tidy.submit(tidyBio(), {
+        onSuccess: (response) => {
+            bioBeforeTidy.value = form.bio;
+            form.bio = response.markdown;
+            toast.success('Bio dirapikan. Periksa lalu simpan.');
+        },
+        onHttpException: (response) => {
+            const status = response.status;
+            toast.error(
+                status === 429
+                    ? 'Batas merapikan hari ini tercapai. Coba lagi besok.'
+                    : status === 422
+                      ? (tidy.errors.bio ?? 'Bio tidak valid.')
+                      : status === 502 || status === 503
+                        ? JSON.parse(response.data).message
+                        : 'Gagal merapikan bio. Coba lagi.',
+            );
+        },
+        onNetworkError: () => toast.error('Koneksi bermasalah. Coba lagi.'),
+        // Failed attempts count against the limit too.
+        onFinish: () => router.reload({ only: ['tidyQuota'] }),
+    });
+}
+
+function undoTidy() {
+    if (bioBeforeTidy.value === null) return;
+    form.bio = bioBeforeTidy.value;
+    bioBeforeTidy.value = null;
 }
 
 const bioHtml = computed(() => renderSafeMarkdown(form.bio));
@@ -273,6 +312,43 @@ function savePassword() {
                                 <p v-else class="text-white/40">
                                     Bio masih kosong.
                                 </p>
+                            </div>
+                            <div
+                                v-if="tidyAvailable"
+                                class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2"
+                            >
+                                <UiButton
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    :disabled="
+                                        tidy.processing ||
+                                        !form.bio.trim() ||
+                                        form.bio.length > 3000 ||
+                                        !tidyQuota.remaining
+                                    "
+                                    @click="tidyWithAi"
+                                >
+                                    <Sparkles class="size-3.5" />
+                                    {{
+                                        tidy.processing
+                                            ? 'Merapikan...'
+                                            : 'Rapikan dengan AI'
+                                    }}
+                                </UiButton>
+                                <button
+                                    v-if="bioBeforeTidy !== null"
+                                    type="button"
+                                    class="cursor-pointer text-xs text-gold underline underline-offset-2"
+                                    @click="undoTidy"
+                                >
+                                    Urungkan
+                                </button>
+                                <span class="text-[11px] text-white/50">
+                                    Sisa hari ini: {{ tidyQuota.remaining }}
+                                    dari {{ tidyQuota.max }} · maks. 3.000
+                                    karakter
+                                </span>
                             </div>
                             <p
                                 class="mt-1 text-right text-[10px] text-white/40"
