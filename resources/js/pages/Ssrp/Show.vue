@@ -125,7 +125,7 @@ async function copyShareLink() {
             <Link
                 v-if="previous"
                 :href="show.url(previous.id)"
-                class="group border border-white/10 bg-surface p-4 text-left transition hover:border-gold/60"
+                class="group min-w-0 border border-white/10 bg-surface p-4 text-left transition hover:border-gold/60"
             >
                 <span
                     class="inline-flex items-center gap-1.5 text-[10px] tracking-[.2em] text-white/45 uppercase group-hover:text-gold"
@@ -144,7 +144,7 @@ async function copyShareLink() {
             <Link
                 v-if="next"
                 :href="show.url(next.id)"
-                class="group border border-white/10 bg-surface p-4 text-right transition hover:border-gold/60"
+                class="group min-w-0 border border-white/10 bg-surface p-4 text-right transition hover:border-gold/60"
             >
                 <span
                     class="inline-flex items-center justify-end gap-1.5 text-[10px] tracking-[.2em] text-white/45 uppercase group-hover:text-gold"

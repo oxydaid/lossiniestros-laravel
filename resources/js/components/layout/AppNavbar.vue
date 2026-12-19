@@ -227,7 +227,7 @@ function handleJoinClick() {
 
             <!-- Desktop Navigation -->
             <div
-                class="hidden items-center gap-6 text-[11px] tracking-[.18em] text-white/65 uppercase md:flex lg:gap-7"
+                class="hidden items-center gap-6 text-[11px] tracking-[.18em] text-white/65 uppercase lg:flex lg:gap-7"
             >
                 <DropdownMenuRoot :modal="false">
                     <DropdownMenuTrigger
@@ -313,14 +313,14 @@ function handleJoinClick() {
                 <Link
                     v-if="isMember"
                     :href="profile.url()"
-                    class="hidden text-[10px] tracking-[.18em] whitespace-nowrap text-white/70 uppercase transition hover:text-gold md:inline-flex"
+                    class="hidden text-[10px] tracking-[.18em] whitespace-nowrap text-white/70 uppercase transition hover:text-gold lg:inline-flex"
                 >
                     Profil Saya
                 </Link>
                 <Link
                     v-if="isMember"
                     :href="leave.url()"
-                    class="hidden text-[10px] tracking-[.18em] whitespace-nowrap text-white/70 uppercase transition hover:text-gold md:inline-flex"
+                    class="hidden text-[10px] tracking-[.18em] whitespace-nowrap text-white/70 uppercase transition hover:text-gold lg:inline-flex"
                 >
                     Form Izin
                 </Link>
@@ -334,7 +334,7 @@ function handleJoinClick() {
 
                 <button
                     type="button"
-                    class="cursor-pointer border border-white/15 p-2 text-cream transition hover:border-gold hover:text-gold md:hidden"
+                    class="cursor-pointer border border-white/15 p-2 text-cream transition hover:border-gold hover:text-gold lg:hidden"
                     :aria-expanded="mobileOpen"
                     aria-controls="mobile-nav-sidebar"
                     aria-label="Toggle navigation sidebar"

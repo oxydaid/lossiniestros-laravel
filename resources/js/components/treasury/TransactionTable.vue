@@ -9,7 +9,7 @@ defineSlots<{ actions?: (props: { row: TreasuryTransaction }) => unknown }>();
 </script>
 
 <template>
-    <div class="overflow-x-auto border border-white/10">
+    <div class="relative overflow-x-auto border border-white/10">
         <table class="w-full min-w-[760px] text-left text-sm">
             <thead
                 class="bg-surface2 text-[10px] tracking-[.15em] text-white/60 uppercase"

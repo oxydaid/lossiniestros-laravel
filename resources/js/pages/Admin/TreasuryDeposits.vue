@@ -236,7 +236,7 @@ const cell =
             <DuesProgress v-if="week" :paid="paid" :total="rows.length" />
         </UiCard>
 
-        <div v-if="week" class="overflow-x-auto border border-white/10">
+        <div v-if="week" class="relative overflow-x-auto border border-white/10">
             <table class="w-full min-w-[980px] text-left text-sm">
                 <thead
                     class="bg-surface2 text-[10px] tracking-[.15em] text-white/60 uppercase"

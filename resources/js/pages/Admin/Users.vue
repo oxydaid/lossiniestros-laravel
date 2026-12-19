@@ -20,7 +20,7 @@ import { useCrudModal } from '@/composables/useCrudModal';
 import { useToast } from '@/composables/useToast';
 import AdminLayout from '@/layouts/AdminLayout.vue';
 import type { SeoMetaPayload } from '@/types/content';
-import { formatDate } from '@/utils/date';
+import { formatDate, toDateInput } from '@/utils/date';
 
 defineOptions({ layout: AdminLayout });
 
@@ -111,7 +111,7 @@ function confirmDelete() {
                         </p>
                         <p class="truncate text-xs text-white/45">
                             {{ user.email }} · dibuat
-                            {{ formatDate(user.created_at) }}
+                            {{ formatDate(toDateInput(new Date(user.created_at))) }}
                         </p>
                     </div>
                     <div class="flex shrink-0 gap-1.5">
