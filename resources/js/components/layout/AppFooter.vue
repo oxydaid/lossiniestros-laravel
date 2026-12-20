@@ -14,6 +14,12 @@ import { index as adminIndex } from '@/routes/admin';
 const page = usePage();
 const brand = computed(() => page.props.site.brand);
 const footer = computed(() => page.props.site.footer);
+// Guests still need the way in to log in; signed-in members would only hit a 403.
+const showAdminLink = computed(() => {
+    const role = page.props.auth?.user?.role;
+
+    return role === undefined || role === 'admin' || role === 'officer';
+});
 </script>
 
 <template>
@@ -123,6 +129,7 @@ const footer = computed(() => page.props.site.footer);
                         SSRP
                     </Link>
                     <Link
+                        v-if="showAdminLink"
                         :href="adminIndex.url()"
                         class="text-[9px] tracking-widest text-white/25 uppercase transition hover:text-gold"
                     >

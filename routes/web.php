@@ -47,6 +47,8 @@ Route::post('/recruitment', [RecruitmentController::class, 'store'])
     ->middleware('throttle:recruitment')
     ->name('recruitment.store');
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
+// Lets unknown URLs through the web middleware so the 404 page gets its session and shared props.
+Route::fallback(fn () => abort(404));
 
 Route::middleware('auth')->group(function (): void {
     Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');
