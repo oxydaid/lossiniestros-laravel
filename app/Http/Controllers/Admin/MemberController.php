@@ -23,27 +23,34 @@ class MemberController extends Controller
         private readonly SeoMetaBuilder $seo,
     ) {}
 
-    public function index(): Response
+    public function index(Request $request): Response
     {
+        $search = trim($request->string('search')->toString());
         $seo = $this->seo->forAdmin($this->siteContent->getContent(), 'Manajemen Anggota');
 
+        $members = Member::query()
+            ->filter(['search' => $search])
+            ->ordered()
+            ->paginate(20, [
+                'id',
+                'ic_name',
+                'avatar_url',
+                'division',
+                'rank',
+                'bio',
+                'is_high_command',
+                'display_order',
+                'status',
+            ])
+            ->withQueryString();
+
         return Inertia::render('Admin/Members', [
-            'members' => Member::query()
-                ->ordered()
-                ->get([
-                    'id',
-                    'ic_name',
-                    'avatar_url',
-                    'division',
-                    'rank',
-                    'bio',
-                    'is_high_command',
-                    'display_order',
-                    'status',
-                ]),
+            'members' => $members,
+            'search' => $search,
             'divisions' => $this->lookups->listDivisions(),
             'ranks' => $this->lookups->listRanks(),
-            'accountRoles' => User::query()->whereNotNull('member_id')->pluck('role', 'member_id'),
+            // Only the accounts of the members on this page.
+            'accountRoles' => User::query()->whereIn('member_id', $members->pluck('id'))->pluck('role', 'member_id'),
             'seo' => $seo,
         ])->withViewData(['seo' => $seo]);
     }

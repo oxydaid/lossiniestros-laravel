@@ -1,14 +1,9 @@
 <script setup lang="ts">
 import { router, usePage } from '@inertiajs/vue3';
-import {
-    Edit3,
-    KeyRound,
-    Plus,
-    Search,
-    Shield,
-    Trash2,
-} from 'lucide-vue-next';
+import { Edit3, KeyRound, Plus, Search, Shield, Trash2 } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
+import { index as membersIndex } from '@/actions/App/Http/Controllers/Admin/MemberController';
+import PagerNav from '@/components/common/PagerNav.vue';
 import {
     account as memberAccount,
     destroy as destroyMember,
@@ -45,7 +40,13 @@ import { thumbUrl, useOriginal } from '@/utils/thumb';
 defineOptions({ layout: AdminLayout });
 
 const props = defineProps<{
-    members: Member[];
+    members: {
+        data: Member[];
+        current_page: number;
+        last_page: number;
+        total: number;
+    };
+    search: string;
     divisions: DivisionItem[];
     ranks: RankItem[];
     accountRoles: Record<number, 'member' | 'officer'>;
@@ -53,7 +54,7 @@ const props = defineProps<{
 }>();
 
 const toast = useToast();
-const search = ref('');
+const search = ref(props.search);
 const showBioPreview = ref(false);
 const deleting = ref(false);
 
@@ -134,13 +135,25 @@ const statusOptions: SelectOption[] = [
     { value: 'Retired', label: 'Retired' },
 ];
 
-const filteredMembers = computed(() => {
-    const q = search.value.trim().toLowerCase();
-    if (!q) return props.members;
-    return props.members.filter((m) =>
-        `${m.ic_name} ${m.rank} ${m.division}`.toLowerCase().includes(q),
-    );
+// Search runs on the server so only one page of members is ever loaded.
+let searchTimer: ReturnType<typeof setTimeout>;
+watch(search, (q) => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => {
+        if (q.trim() === props.search) return;
+        router.get(membersIndex.url(), q.trim() ? { search: q.trim() } : {}, {
+            preserveState: true,
+            preserveScroll: true,
+            replace: true,
+        });
+    }, 350);
 });
+
+function pageHref(page: number) {
+    return membersIndex.url({
+        query: { ...(props.search ? { search: props.search } : {}), page },
+    });
+}
 
 const bioPreviewHtml = computed(() => renderSafeMarkdown(modal.form.value.bio));
 
@@ -253,7 +266,7 @@ function confirmDelete() {
                         </thead>
                         <tbody class="divide-y divide-white/5 text-sm">
                             <tr
-                                v-for="m in filteredMembers"
+                                v-for="m in members.data"
                                 :key="m.id"
                                 class="hover:bg-white/[0.02]"
                             >
@@ -365,6 +378,23 @@ function confirmDelete() {
                     </table>
                 </div>
             </UiCard>
+
+            <div
+                class="flex flex-col items-center gap-3 sm:flex-row sm:justify-end sm:gap-5"
+            >
+                <PagerNav
+                    label="Halaman anggota"
+                    :current="members.current_page"
+                    :last="members.last_page"
+                    :href="pageHref"
+                    class="!mt-0"
+                />
+                <p class="text-[11px] text-white/45">
+                    {{ members.total }} anggota{{
+                        search ? ` untuk "${search}"` : ''
+                    }}
+                </p>
+            </div>
 
             <UiDialog
                 :open="issued !== null"

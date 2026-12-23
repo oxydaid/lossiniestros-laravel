@@ -70,3 +70,15 @@ describe('member CRUD', function (): void {
         Storage::disk('public')->assertMissing("uploads/{$avatarFilename}");
     });
 });
+
+it('pages and searches members on the server', function (): void {
+    Member::factory()->count(25)->create();
+    Member::factory()->create(['ic_name' => 'Zed Unik']);
+
+    $admin = User::factory()->create(['role' => 'admin']);
+
+    $this->actingAs($admin)->get(route('admin.members.index'))
+        ->assertInertia(fn ($page) => $page->has('members.data', 20)->where('members.total', 26));
+    $this->get(route('admin.members.index', ['search' => 'zed unik']))
+        ->assertInertia(fn ($page) => $page->has('members.data', 1)->where('members.data.0.ic_name', 'Zed Unik'));
+});
