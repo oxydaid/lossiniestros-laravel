@@ -62,6 +62,7 @@ class BackupService
                     'image_url' => $item->image_url,
                     'category' => $item->category,
                     'taken_at' => $item->taken_at?->toDateString() ?? '',
+                    'is_visible' => $item->is_visible,
                 ])->all(),
                 'stories' => Story::query()->orderBy('id')->get()->map(fn (Story $story): array => [
                     'id' => $story->id,
@@ -216,6 +217,8 @@ class BackupService
                 'image_url' => $this->text($r['image_url'] ?? '', 500),
                 'category' => $this->text($r['category'] ?? '', 80),
                 'taken_at' => $this->timestamp($r['taken_at'] ?? null, now: false)?->toDateString(),
+                // Older backups have no flag: everything was shown then.
+                'is_visible' => (bool) ($r['is_visible'] ?? true),
                 'created_at' => now(),
                 'updated_at' => now(),
             ]),

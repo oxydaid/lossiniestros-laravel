@@ -32,6 +32,7 @@ class GalleryController extends Controller
 
         return Inertia::render('Gallery/Index', [
             'items' => GalleryItem::query()
+                ->where('is_visible', true)
                 ->when($category !== '', fn ($query) => $query->where('category', $category))
                 ->when($search !== '', fn ($query) => $query->where(
                     fn ($match) => $match->where('title', 'like', $like)->orWhere('category', 'like', $like),
@@ -39,7 +40,7 @@ class GalleryController extends Controller
                 ->latest('id')
                 ->paginate(24, ['id', 'title', 'image_url', 'category', 'taken_at'])
                 ->withQueryString(),
-            'categories' => GalleryItem::query()->where('category', '!=', '')->distinct()->orderBy('category')->pluck('category'),
+            'categories' => GalleryItem::query()->where('is_visible', true)->where('category', '!=', '')->distinct()->orderBy('category')->pluck('category'),
             'category' => $category,
             'q' => $search,
             'seo' => $seo,

@@ -205,20 +205,24 @@ onBeforeUnmount(() => window.removeEventListener('keydown', handleKeydown));
                     <UiButton
                         variant="outline"
                         :disabled="selectedIndex === 0"
+                        aria-label="Foto sebelumnya"
                         @click="step(-1)"
                     >
                         <ChevronLeft class="h-4 w-4" aria-hidden="true" />
-                        <span>Sebelumnya</span>
+                        <span class="max-[359px]:hidden">Sebelumnya</span>
                     </UiButton>
-                    <span class="text-[11px] tracking-widest text-white/45">
+                    <span
+                        class="shrink-0 text-[11px] tracking-widest whitespace-nowrap text-white/45 tabular-nums"
+                    >
                         {{ selectedIndex + 1 }} / {{ items.data.length }}
                     </span>
                     <UiButton
                         variant="outline"
                         :disabled="selectedIndex === items.data.length - 1"
+                        aria-label="Foto berikutnya"
                         @click="step(1)"
                     >
-                        <span>Berikutnya</span>
+                        <span class="max-[359px]:hidden">Berikutnya</span>
                         <ChevronRight class="h-4 w-4" aria-hidden="true" />
                     </UiButton>
                 </div>

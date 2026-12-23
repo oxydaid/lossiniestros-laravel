@@ -10,6 +10,7 @@ import {
 import ChatlogEditor from '@/components/admin/ChatlogEditor.vue';
 import ImageInput from '@/components/admin/ImageInput.vue';
 import DeleteConfirmDialog from '@/components/common/DeleteConfirmDialog.vue';
+import SsrpPanel from '@/components/common/SsrpPanel.vue';
 import SeoHead from '@/components/common/SeoHead.vue';
 import UiButton from '@/components/ui/UiButton.vue';
 import UiCard from '@/components/ui/UiCard.vue';
@@ -37,11 +38,18 @@ const toast = useToast();
 const deleting = ref(false);
 const showPreview = ref(false);
 
+const chatSizes = [
+    { value: 'sm', label: 'Kecil' },
+    { value: 'md', label: 'Sedang' },
+    { value: 'lg', label: 'Besar' },
+] as const;
+
 // `key` keeps each panel's inputs with it when panels are moved or removed.
 let panelKey = 0;
 const newPanel = (panel: StoryPanel = { image_url: '', text: '' }) => ({
     ...panel,
     text_bottom: panel.text_bottom ?? '',
+    chat_size: panel.chat_size ?? 'md',
     key: ++panelKey,
 });
 const emptyForm = () => ({
@@ -108,10 +116,11 @@ function save() {
         data: {
             ...form.value,
             panels: form.value.panels.map(
-                ({ image_url, text, text_bottom }) => ({
+                ({ image_url, text, text_bottom, chat_size }) => ({
                     image_url,
                     text,
                     text_bottom,
+                    chat_size,
                 }),
             ),
         },
@@ -289,35 +298,82 @@ function confirmDelete() {
                         v-model:bottom="panel.text_bottom"
                         :names="participantNames"
                     />
-                    <div class="flex justify-end gap-1.5">
-                        <UiButton
-                            variant="outline"
-                            size="icon"
-                            aria-label="Naikkan panel"
-                            :disabled="index === 0"
-                            @click="movePanel(index, -1)"
+                    <div v-if="panel.image_url">
+                        <p
+                            class="mb-1.5 text-[10px] tracking-wider text-white/50 uppercase"
                         >
-                            <ArrowUp class="h-3.5 w-3.5" aria-hidden="true" />
-                        </UiButton>
-                        <UiButton
-                            variant="outline"
-                            size="icon"
-                            aria-label="Turunkan panel"
-                            :disabled="index === form.panels.length - 1"
-                            @click="movePanel(index, 1)"
+                            Pratinjau
+                        </p>
+                        <SsrpPanel
+                            :panel="panel"
+                            :alt="`Pratinjau panel ${index + 1}`"
+                        />
+                    </div>
+                    <div
+                        class="flex flex-wrap items-center justify-between gap-2"
+                    >
+                        <div
+                            class="inline-flex items-center gap-1.5 text-[10px] tracking-wider text-white/50 uppercase"
+                            role="radiogroup"
+                            aria-label="Ukuran chat di gambar"
                         >
-                            <ArrowDown class="h-3.5 w-3.5" aria-hidden="true" />
-                        </UiButton>
-                        <UiButton
-                            variant="outline"
-                            size="icon"
-                            class="border-red-500/40 text-red-300"
-                            aria-label="Hapus panel"
-                            :disabled="form.panels.length === 1"
-                            @click="form.panels.splice(index, 1)"
-                        >
-                            <Trash2 class="h-3.5 w-3.5" aria-hidden="true" />
-                        </UiButton>
+                            Ukuran chat
+                            <button
+                                v-for="size in chatSizes"
+                                :key="size.value"
+                                type="button"
+                                role="radio"
+                                :aria-checked="panel.chat_size === size.value"
+                                :class="[
+                                    'cursor-pointer border px-2.5 py-1 transition',
+                                    panel.chat_size === size.value
+                                        ? 'border-gold bg-gold font-bold text-dark'
+                                        : 'border-white/15 text-white/65 hover:border-gold',
+                                ]"
+                                @click="panel.chat_size = size.value"
+                            >
+                                {{ size.label }}
+                            </button>
+                        </div>
+                        <div class="flex justify-end gap-1.5">
+                            <UiButton
+                                variant="outline"
+                                size="icon"
+                                aria-label="Naikkan panel"
+                                :disabled="index === 0"
+                                @click="movePanel(index, -1)"
+                            >
+                                <ArrowUp
+                                    class="h-3.5 w-3.5"
+                                    aria-hidden="true"
+                                />
+                            </UiButton>
+                            <UiButton
+                                variant="outline"
+                                size="icon"
+                                aria-label="Turunkan panel"
+                                :disabled="index === form.panels.length - 1"
+                                @click="movePanel(index, 1)"
+                            >
+                                <ArrowDown
+                                    class="h-3.5 w-3.5"
+                                    aria-hidden="true"
+                                />
+                            </UiButton>
+                            <UiButton
+                                variant="outline"
+                                size="icon"
+                                class="border-red-500/40 text-red-300"
+                                aria-label="Hapus panel"
+                                :disabled="form.panels.length === 1"
+                                @click="form.panels.splice(index, 1)"
+                            >
+                                <Trash2
+                                    class="h-3.5 w-3.5"
+                                    aria-hidden="true"
+                                />
+                            </UiButton>
+                        </div>
                     </div>
                 </fieldset>
 

@@ -243,6 +243,8 @@ export interface GalleryItem {
     image_url: string;
     category: string;
     taken_at: string | null;
+    /** Admin list only; the public gallery shows visible photos alone. */
+    is_visible?: boolean;
 }
 
 export interface StoryPanel {
@@ -251,6 +253,8 @@ export interface StoryPanel {
     text: string;
     /** Chatlog shown in the bottom-left; absent on stories saved before it existed. */
     text_bottom?: string;
+    /** Chat font size over the screenshot; md when absent. */
+    chat_size?: 'sm' | 'md' | 'lg';
 }
 
 export interface Story {

@@ -21,6 +21,7 @@ class UpsertGalleryRequest extends FormRequest
             'image_url' => ['required', 'string', 'max:500', 'regex:#^(https?://|/)#'],
             'category' => ['nullable', 'string', 'max:80'],
             'taken_at' => ['nullable', 'date_format:Y-m-d'],
+            'is_visible' => ['sometimes', 'boolean'],
         ];
     }
 
@@ -38,7 +39,7 @@ class UpsertGalleryRequest extends FormRequest
     }
 
     /**
-     * @return array{title: string, image_url: string, category: string, taken_at: ?string}
+     * @return array{title: string, image_url: string, category: string, taken_at: ?string, is_visible: bool}
      */
     public function galleryAttributes(): array
     {
@@ -50,6 +51,7 @@ class UpsertGalleryRequest extends FormRequest
             'image_url' => (string) $validated['image_url'],
             'category' => (string) ($validated['category'] ?? ''),
             'taken_at' => isset($validated['taken_at']) ? (string) $validated['taken_at'] : null,
+            'is_visible' => (bool) ($validated['is_visible'] ?? true),
         ];
     }
 }

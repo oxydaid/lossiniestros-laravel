@@ -142,8 +142,35 @@ it('keeps a top and a bottom chatlog per panel', function (): void {
 
     $this->post(route('admin.ssrp.store'), [
         'title' => 'Ep 1',
-        'panels' => [['image_url' => '/a.webp', 'text' => 'Kanata says: halo', 'text_bottom' => '/me pergi']],
+        'panels' => [
+            ['image_url' => '/a.webp', 'text' => 'Kanata says: halo', 'text_bottom' => '/me pergi', 'chat_size' => 'sm'],
+            ['image_url' => '/b.webp', 'text' => ''],
+        ],
     ])->assertSessionHasNoErrors();
 
-    expect(Story::sole()->panels)->toBe([['image_url' => '/a.webp', 'text' => 'Kanata says: halo', 'text_bottom' => '/me pergi']]);
+    expect(Story::sole()->panels)->toBe([
+        ['image_url' => '/a.webp', 'text' => 'Kanata says: halo', 'text_bottom' => '/me pergi', 'chat_size' => 'sm'],
+        ['image_url' => '/b.webp', 'text' => '', 'text_bottom' => '', 'chat_size' => 'md'],
+    ]);
+    $this->post(route('admin.ssrp.store'), [
+        'title' => 'Ep 2',
+        'panels' => [['image_url' => '/a.webp', 'chat_size' => 'huge']],
+    ])->assertSessionHasErrors('panels.0.chat_size');
+});
+
+it('hides a photo from the public gallery without deleting it', function (): void {
+    $this->actingAs(User::factory()->create());
+    $this->post(route('admin.gallery.store'), ['title' => 'Rahasia', 'image_url' => '/r.webp', 'category' => 'Ops'])->assertSessionHasNoErrors();
+    $this->post(route('admin.gallery.store'), ['title' => 'Publik', 'image_url' => '/p.webp', 'category' => 'Event'])->assertSessionHasNoErrors();
+    $hidden = GalleryItem::query()->where('title', 'Rahasia')->sole();
+    expect($hidden->is_visible)->toBeTrue();
+
+    $this->put(route('admin.gallery.update', $hidden), ['title' => 'Rahasia', 'image_url' => '/r.webp', 'category' => 'Ops', 'is_visible' => false])
+        ->assertSessionHasNoErrors();
+
+    $this->get(route('gallery.index'))->assertInertia(fn (Assert $page) => $page
+        ->has('items.data', 1)
+        ->where('items.data.0.title', 'Publik')
+        ->where('categories', ['Event']));
+    $this->get(route('admin.gallery.index'))->assertInertia(fn (Assert $page) => $page->has('items', 2));
 });

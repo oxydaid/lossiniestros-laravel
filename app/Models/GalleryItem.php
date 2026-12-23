@@ -12,8 +12,9 @@ use Illuminate\Support\Carbon;
  * @property string $image_url
  * @property string $category
  * @property Carbon|null $taken_at
+ * @property bool $is_visible
  */
-#[Fillable(['title', 'image_url', 'category', 'taken_at'])]
+#[Fillable(['title', 'image_url', 'category', 'taken_at', 'is_visible'])]
 class GalleryItem extends Model
 {
     /**
@@ -23,6 +24,7 @@ class GalleryItem extends Model
     {
         return [
             'taken_at' => 'date:Y-m-d',
+            'is_visible' => 'boolean',
         ];
     }
 }

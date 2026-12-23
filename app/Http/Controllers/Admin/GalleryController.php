@@ -25,7 +25,7 @@ class GalleryController extends Controller
         $seo = $this->seo->forAdmin($this->siteContent->getContent(), 'Galeri Foto');
 
         return Inertia::render('Admin/Gallery', [
-            'items' => GalleryItem::query()->latest('id')->get(['id', 'title', 'image_url', 'category', 'taken_at']),
+            'items' => GalleryItem::query()->latest('id')->get(['id', 'title', 'image_url', 'category', 'taken_at', 'is_visible']),
             'seo' => $seo,
         ])->withViewData(['seo' => $seo]);
     }

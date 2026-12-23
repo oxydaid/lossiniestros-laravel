@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { router } from '@inertiajs/vue3';
-import { Edit3, Plus, Trash2 } from 'lucide-vue-next';
+import { Edit3, Eye, EyeOff, Plus, Trash2 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import {
     destroy,
@@ -16,6 +16,7 @@ import UiDialog from '@/components/ui/UiDialog.vue';
 import UiDateInput from '@/components/ui/UiDateInput.vue';
 import UiInput from '@/components/ui/UiInput.vue';
 import UiLabel from '@/components/ui/UiLabel.vue';
+import UiSwitch from '@/components/ui/UiSwitch.vue';
 import { useCrudModal } from '@/composables/useCrudModal';
 import { useToast } from '@/composables/useToast';
 import AdminLayout from '@/layouts/AdminLayout.vue';
@@ -38,6 +39,7 @@ const emptyForm = () => ({
     image_url: '',
     category: '',
     taken_at: '',
+    is_visible: true,
 });
 
 const {
@@ -63,6 +65,22 @@ function edit(item: GalleryItem) {
         image_url: item.image_url,
         category: item.category,
         taken_at: item.taken_at ?? '',
+        is_visible: item.is_visible ?? true,
+    });
+}
+
+// Saves the photo as it is with only the flag flipped.
+function toggleVisible(item: GalleryItem) {
+    router.visit(update(item.id), {
+        data: {
+            title: item.title,
+            image_url: item.image_url,
+            category: item.category,
+            taken_at: item.taken_at ?? '',
+            is_visible: !(item.is_visible ?? true),
+        },
+        preserveScroll: true,
+        onError: (errors) => toast.error(Object.values(errors)[0]),
     });
 }
 
@@ -114,13 +132,22 @@ function confirmDelete() {
 
         <ul v-else class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <li v-for="item in items" :key="item.id">
-                <UiCard class="overflow-hidden">
+                <UiCard class="relative overflow-hidden">
+                    <span
+                        v-if="item.is_visible === false"
+                        class="absolute top-2 left-2 z-10 bg-dark/85 px-2 py-1 text-[10px] tracking-wider text-white/70 uppercase"
+                    >
+                        Disembunyikan
+                    </span>
                     <img
                         :src="thumbUrl(item.image_url)"
                         @error="useOriginal($event, item.image_url)"
                         :alt="item.title"
                         loading="lazy"
-                        class="aspect-[4/3] w-full object-cover"
+                        :class="[
+                            'aspect-[4/3] w-full object-cover transition',
+                            item.is_visible === false && 'opacity-35 grayscale',
+                        ]"
                     />
                     <div class="flex items-center justify-between gap-3 p-3">
                         <div class="min-w-0">
@@ -139,6 +166,29 @@ function confirmDelete() {
                             </p>
                         </div>
                         <div class="flex shrink-0 gap-1.5">
+                            <UiButton
+                                variant="outline"
+                                size="icon"
+                                :title="
+                                    item.is_visible === false
+                                        ? 'Tampilkan di galeri'
+                                        : 'Sembunyikan dari galeri'
+                                "
+                                :aria-label="`${item.is_visible === false ? 'Tampilkan' : 'Sembunyikan'} ${item.title}`"
+                                :aria-pressed="item.is_visible !== false"
+                                @click="toggleVisible(item)"
+                            >
+                                <EyeOff
+                                    v-if="item.is_visible === false"
+                                    class="h-3.5 w-3.5"
+                                    aria-hidden="true"
+                                />
+                                <Eye
+                                    v-else
+                                    class="h-3.5 w-3.5"
+                                    aria-hidden="true"
+                                />
+                            </UiButton>
                             <UiButton
                                 variant="outline"
                                 size="icon"
@@ -210,6 +260,20 @@ function confirmDelete() {
                             v-model="form.taken_at"
                         />
                     </div>
+                </div>
+                <div
+                    class="flex items-center justify-between gap-4 border border-white/10 px-3.5 py-3"
+                >
+                    <div>
+                        <UiLabel for="gallery-visible" class="mb-0">
+                            Tampilkan di galeri
+                        </UiLabel>
+                        <p class="text-[11px] text-white/45">
+                            Matikan untuk menyembunyikan dari halaman publik
+                            tanpa menghapus foto.
+                        </p>
+                    </div>
+                    <UiSwitch id="gallery-visible" v-model="form.is_visible" />
                 </div>
                 <div class="flex justify-end gap-2 pt-2">
                     <UiButton variant="outline" @click="closeEditor">

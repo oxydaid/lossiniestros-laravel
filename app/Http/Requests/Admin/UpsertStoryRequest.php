@@ -25,6 +25,7 @@ class UpsertStoryRequest extends FormRequest
             'panels.*.image_url' => ['required', 'string', 'max:500', 'regex:#^(https?://|/)#'],
             'panels.*.text' => ['nullable', 'string', 'max:5000'],
             'panels.*.text_bottom' => ['nullable', 'string', 'max:5000'],
+            'panels.*.chat_size' => ['nullable', 'in:sm,md,lg'],
         ];
     }
 
@@ -47,13 +48,13 @@ class UpsertStoryRequest extends FormRequest
     }
 
     /**
-     * @return array{title: string, story_date: ?string, participants: string, narrative: string, panels: list<array{image_url: string, text: string, text_bottom: string}>}
+     * @return array{title: string, story_date: ?string, participants: string, narrative: string, panels: list<array{image_url: string, text: string, text_bottom: string, chat_size: string}>}
      */
     public function storyAttributes(): array
     {
         /** @var array<string, mixed> $validated */
         $validated = $this->validated();
-        /** @var list<array{image_url: string, text?: ?string, text_bottom?: ?string}> $panels */
+        /** @var list<array{image_url: string, text?: ?string, text_bottom?: ?string, chat_size?: ?string}> $panels */
         $panels = $validated['panels'];
 
         return [
@@ -65,6 +66,7 @@ class UpsertStoryRequest extends FormRequest
                 'image_url' => $panel['image_url'],
                 'text' => (string) ($panel['text'] ?? ''),
                 'text_bottom' => (string) ($panel['text_bottom'] ?? ''),
+                'chat_size' => (string) ($panel['chat_size'] ?? 'md'),
             ], $panels),
         ];
     }

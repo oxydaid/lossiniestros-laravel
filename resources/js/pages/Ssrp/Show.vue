@@ -3,12 +3,11 @@ import { Link } from '@inertiajs/vue3';
 import { ArrowLeft, ArrowRight, Share2 } from 'lucide-vue-next';
 import { computed } from 'vue';
 import { index, show } from '@/actions/App/Http/Controllers/StoryController';
-import ChatLineText from '@/components/common/ChatLineText.vue';
 import SeoHead from '@/components/common/SeoHead.vue';
+import SsrpPanel from '@/components/common/SsrpPanel.vue';
 import { useToast } from '@/composables/useToast';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { SeoMetaPayload, Story } from '@/types/content';
-import { parseChatlog } from '@/utils/chatlog';
 import { formatDate } from '@/utils/date';
 import { renderSafeMarkdown } from '@/utils/markdown';
 
@@ -92,40 +91,15 @@ async function copyShareLink() {
             />
 
             <!-- Reveal threshold is relative to element height, so animate each panel, not the article. -->
-            <figure
+            <SsrpPanel
                 v-for="(panel, i) in story.panels"
                 :key="i"
                 v-reveal
-                class="@container relative mt-8 border border-white/10 bg-surface"
-            >
-                <img
-                    :src="panel.image_url"
-                    :alt="`${story.title}, panel ${i + 1}`"
-                    :loading="i ? 'lazy' : 'eager'"
-                    class="h-auto w-full"
-                />
-                <!-- In-game chat look: left-aligned over the screenshot, sized to the image width, outlined for any background. -->
-                <figcaption
-                    v-for="(text, place) in {
-                        top: panel.text,
-                        bottom: panel.text_bottom,
-                    }"
-                    v-show="text"
-                    :key="place"
-                    :class="[
-                        'absolute inset-x-0 px-[1.5cqw] text-[clamp(9px,1.9cqw,17px)] leading-snug font-semibold break-words [text-shadow:0_0_2px_#000,1px_1px_1px_#000,-1px_-1px_1px_#000,1px_-1px_1px_#000,-1px_1px_1px_#000]',
-                        place === 'top'
-                            ? 'top-0 pt-[1.2cqw]'
-                            : 'bottom-0 pb-[1.2cqw]',
-                    ]"
-                >
-                    <ChatLineText
-                        v-for="(line, j) in parseChatlog(text ?? '')"
-                        :key="j"
-                        :line="line"
-                    />
-                </figcaption>
-            </figure>
+                :panel="panel"
+                :alt="`${story.title}, panel ${i + 1}`"
+                :loading="i ? 'lazy' : 'eager'"
+                class="mt-8"
+            />
         </article>
 
         <nav

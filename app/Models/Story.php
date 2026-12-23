@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\DB;
  * @property string $cover_url
  * @property int $panel_count
  * @property int|null $chapter only present on rows read through chaptered()
- * @property list<array{image_url: string, text: string, text_bottom?: string}> $panels text sits at the top of the screenshot, text_bottom at the bottom
+ * @property list<array{image_url: string, text: string, text_bottom?: string, chat_size?: string}> $panels text sits at the top of the screenshot, text_bottom at the bottom; chat_size sm|md|lg
  */
 #[Fillable(['title', 'story_date', 'participants', 'narrative', 'panels'])]
 class Story extends Model
