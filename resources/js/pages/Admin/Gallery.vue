@@ -130,7 +130,7 @@ function confirmDelete() {
             Belum ada foto.
         </UiCard>
 
-        <ul v-else class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul v-else class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <li v-for="item in items" :key="item.id">
                 <UiCard class="relative overflow-hidden">
                     <span
