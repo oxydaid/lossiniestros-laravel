@@ -93,12 +93,15 @@ class TreasuryWeekController extends Controller
     {
         $rows = $request->validated('rows');
 
-        DB::transaction(function () use ($rows, $week): void {
+        $editor = $this->treasury->staffName($request->user());
+
+        DB::transaction(function () use ($rows, $week, $editor): void {
             $deposits = $week->deposits()->whereIn('id', array_column($rows, 'id'))->get()->keyBy('id');
             foreach ($rows as $row) {
                 $deposits->get($row['id'])?->update([
                     ...Arr::except($row, 'id'),
                     'note' => (string) ($row['note'] ?? ''),
+                    'edited_by' => $editor,
                 ]);
             }
         });

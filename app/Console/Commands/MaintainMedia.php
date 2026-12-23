@@ -18,11 +18,12 @@ class MaintainMedia extends Command
         // Fresh uploads may belong to a form the admin has not saved yet.
         $cutoff = now()->subDay()->getTimestamp();
         $dryRun = (bool) $this->option('dry-run');
+        $referenced = $media->referencedText();
         $deleted = 0;
         $thumbnails = 0;
 
         foreach ($disk->files($directory) as $path) {
-            if (! $media->isReferenced(basename($path))) {
+            if (! str_contains($referenced, basename($path))) {
                 if ($disk->lastModified($path) < $cutoff) {
                     $deleted++;
                     if (! $dryRun) {

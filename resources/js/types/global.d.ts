@@ -31,7 +31,7 @@ declare module '@inertiajs/core' {
                 storageMode: {
                     database: string;
                     media: string;
-                };
+                } | null;
             };
             flash: {
                 toast: FlashToast | null;

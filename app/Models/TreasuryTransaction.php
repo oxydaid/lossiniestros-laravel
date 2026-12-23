@@ -19,8 +19,9 @@ use Illuminate\Support\Carbon;
  * @property string $description
  * @property string $note
  * @property string $recorded_by
+ * @property string|null $edited_by
  */
-#[Fillable(['kind', 'item', 'direction', 'amount', 'happened_on', 'category', 'description', 'note', 'recorded_by'])]
+#[Fillable(['kind', 'item', 'direction', 'amount', 'happened_on', 'category', 'description', 'note', 'recorded_by', 'edited_by'])]
 class TreasuryTransaction extends Model
 {
     public const KINDS = ['cash', 'inventory'];
@@ -28,7 +29,7 @@ class TreasuryTransaction extends Model
     public const DIRECTIONS = ['in', 'out'];
 
     /** What the public and admin pages show. */
-    public const COLUMNS = ['id', 'kind', 'item', 'direction', 'amount', 'happened_on', 'category', 'description', 'note', 'recorded_by'];
+    public const COLUMNS = ['id', 'kind', 'item', 'direction', 'amount', 'happened_on', 'category', 'description', 'note', 'recorded_by', 'edited_by'];
 
     /**
      * @return array<string, string>

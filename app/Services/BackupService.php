@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Division;
 use App\Models\GalleryItem;
+use App\Models\LeaveRequest;
 use App\Models\Member;
 use App\Models\Rank;
 use App\Models\RecruitmentApplication;
@@ -71,6 +72,7 @@ class BackupService
                     'panels' => $story->panels,
                 ])->all(),
                 'applications' => RecruitmentApplication::query()->orderBy('id')->get()->toArray(),
+                'leaves' => LeaveRequest::query()->orderBy('id')->get()->toArray(),
                 // Optional on restore: older backups and the Vercel site do not have it.
                 'treasury' => [
                     'weeks' => DB::table('treasury_weeks')->orderBy('id')->get()->all(),
@@ -140,6 +142,9 @@ class BackupService
                 // A backup without the books leaves the current ones alone.
                 if (is_array($data['treasury'] ?? null)) {
                     $this->replaceTreasury($data['treasury']);
+                }
+                if (is_array($data['leaves'] ?? null)) {
+                    $this->replaceLeaves($data['leaves']);
                 }
             }
         });
@@ -302,6 +307,7 @@ class BackupService
                 'member_rank' => $this->text($r['member_rank'] ?? '', 120),
                 ...$numbers($r, 'week_id', 'target_cash', 'target_material', 'target_leather', 'cash', 'material', 'leather'),
                 'note' => $this->text($r['note'] ?? '', 255),
+                'edited_by' => $this->text($r['edited_by'] ?? '', 120) ?: null,
                 ...$stamps($r),
             ]),
             'treasury_transactions' => $this->rows($part('transactions'), function (array $r, int $id) use ($numbers, $stamps): array {
@@ -318,6 +324,7 @@ class BackupService
                     'description' => $this->text($r['description'] ?? '', 255),
                     'note' => $this->text($r['note'] ?? '', 255),
                     'recorded_by' => $this->text($r['recorded_by'] ?? '', 120),
+                    'edited_by' => $this->text($r['edited_by'] ?? '', 120) ?: null,
                     ...$stamps($r),
                 ];
             }),
@@ -330,6 +337,29 @@ class BackupService
             foreach (array_chunk($rows, 200) as $chunk) {
                 DB::table($table)->insert($chunk);
             }
+        }
+    }
+
+    /**
+     * @param  array<mixed>  $leaves
+     */
+    private function replaceLeaves(array $leaves): void
+    {
+        $rows = $this->rows($leaves, fn (array $r, int $id): array => [
+            'id' => $id,
+            'member_id' => filter_var($r['member_id'] ?? null, FILTER_VALIDATE_INT) ?: null,
+            'member_name' => $this->text($r['member_name'] ?? '', 120),
+            'starts_on' => $this->timestamp($r['starts_on'] ?? null)?->toDateString(),
+            'ends_on' => $this->timestamp($r['ends_on'] ?? null)?->toDateString(),
+            'reason' => (string) ($r['reason'] ?? ''),
+            'proof_url' => $this->text($r['proof_url'] ?? '', 500) ?: null,
+            'created_at' => $this->timestamp($r['created_at'] ?? null),
+            'updated_at' => $this->timestamp($r['updated_at'] ?? null),
+        ]);
+
+        DB::table('leave_requests')->delete();
+        foreach (array_chunk($rows, 200) as $chunk) {
+            DB::table('leave_requests')->insert($chunk);
         }
     }
 

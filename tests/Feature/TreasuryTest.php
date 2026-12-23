@@ -203,3 +203,18 @@ it('carries the books through a backup, and an older backup leaves them alone', 
     $service->restore($export);
     expect(app(TreasuryService::class)->balances())->toBe($before);
 });
+
+it('records who edited a transaction, and keeps the original recorder', function (): void {
+    $author = Member::factory()->create(['ic_name' => 'Alex Mukidi']);
+    $editor = Member::factory()->create(['ic_name' => 'Bella Rossi']);
+    $this->actingAs(officer($author))->post(route('admin.treasury.transactions.store'), transactionInput());
+    $transaction = TreasuryTransaction::sole();
+    expect($transaction->edited_by)->toBeNull();
+
+    $this->actingAs(officer($editor))
+        ->put(route('admin.treasury.transactions.update', $transaction), transactionInput(['amount' => 500]))
+        ->assertSessionHasNoErrors();
+
+    expect($transaction->refresh()->recorded_by)->toBe('Alex Mukidi')
+        ->and($transaction->edited_by)->toBe('Bella Rossi');
+});

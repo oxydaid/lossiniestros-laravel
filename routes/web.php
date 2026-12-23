@@ -27,8 +27,6 @@ use App\Http\Controllers\RecruitmentController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\StoryController;
 use App\Http\Controllers\TreasuryController;
-use App\Http\Requests\Admin\LoginRequest;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -77,10 +75,8 @@ Route::middleware('guest')->group(function (): void {
 });
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('admin.logout');
 
-// Old URLs still baked into front-end builds / cached pages: same handlers, so nothing breaks mid-deploy.
+// Old bookmark of the login page.
 Route::get('/admin/login', fn () => redirect()->route('login'));
-Route::post('/admin/login', fn (LoginRequest $request) => app(AuthController::class)->login($request))->middleware(['guest', 'throttle:login']);
-Route::post('/admin/logout', fn (Request $request) => app(AuthController::class)->logout($request))->middleware('auth');
 
 Route::prefix('admin')->group(function (): void {
     // Officers share these with admins.
@@ -106,7 +102,7 @@ Route::prefix('admin')->group(function (): void {
         Route::get('/treasury/inventory', [TreasuryTransactionController::class, 'inventory'])->name('admin.treasury.inventory');
         Route::post('/treasury/transactions', [TreasuryTransactionController::class, 'store'])->name('admin.treasury.transactions.store');
         Route::put('/treasury/transactions/{transaction}', [TreasuryTransactionController::class, 'update'])->name('admin.treasury.transactions.update');
-        Route::post('/media', [MediaUploadController::class, 'store'])->name('admin.media.store');
+        Route::post('/media', [MediaUploadController::class, 'store'])->middleware('throttle:30,1')->name('admin.media.store');
     });
 
     Route::middleware(['auth', 'can:admin'])->group(function (): void {

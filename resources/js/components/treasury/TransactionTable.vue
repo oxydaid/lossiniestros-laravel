@@ -68,6 +68,11 @@ defineSlots<{ actions?: (props: { row: TreasuryTransaction }) => unknown }>();
                     </td>
                     <td class="px-4 py-3 text-white/60">
                         {{ row.recorded_by }}
+                        <span
+                            v-if="row.edited_by"
+                            class="block text-[10px] text-white/40"
+                            >diubah oleh {{ row.edited_by }}</span
+                        >
                     </td>
                     <td v-if="$slots.actions" class="px-4 py-3">
                         <slot name="actions" :row="row" />

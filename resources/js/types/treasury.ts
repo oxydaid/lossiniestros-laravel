@@ -48,6 +48,7 @@ export interface TreasuryTransaction {
     description: string;
     note: string;
     recorded_by: string;
+    edited_by: string | null;
 }
 
 export interface LedgerFilters {

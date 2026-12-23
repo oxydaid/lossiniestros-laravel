@@ -24,7 +24,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $note
  * @property-read bool $is_paid
  */
-#[Fillable(['target_cash', 'target_material', 'target_leather', 'cash', 'material', 'leather', 'note'])]
+#[Fillable(['target_cash', 'target_material', 'target_leather', 'cash', 'material', 'leather', 'note', 'edited_by'])]
 #[Appends(['is_paid'])]
 class TreasuryDeposit extends Model
 {

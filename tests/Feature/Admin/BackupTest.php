@@ -2,6 +2,7 @@
 
 use App\Models\Division;
 use App\Models\GalleryItem;
+use App\Models\LeaveRequest;
 use App\Models\Member;
 use App\Models\Rank;
 use App\Models\RecruitmentApplication;
@@ -156,4 +157,16 @@ it('shows the dashboard with counts', function (): void {
             ->where('stats.members.Active', 2)
             ->where('stats.applications.pending', 1)
             ->has('latestApplications', 1));
+});
+
+it('carries leave notices through a backup', function (): void {
+    $leave = LeaveRequest::factory()->create(['member_name' => 'Alex Mukidi', 'reason' => 'Acara keluarga']);
+    $service = app(BackupService::class);
+    $export = json_decode((string) json_encode($service->export()), true);
+
+    LeaveRequest::query()->delete();
+    $service->restore($export);
+
+    expect(LeaveRequest::sole()->only(['id', 'member_name', 'reason']))
+        ->toBe(['id' => $leave->id, 'member_name' => 'Alex Mukidi', 'reason' => 'Acara keluarga']);
 });

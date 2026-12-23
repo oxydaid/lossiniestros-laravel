@@ -13,6 +13,9 @@ return [
     |
     */
 
+    // Initial admin password for `db:seed`; empty means a random one is generated and shown once.
+    'seed_admin_password' => env('SEED_ADMIN_PASSWORD'),
+
     'name' => env('APP_NAME', 'Laravel'),
 
     /*

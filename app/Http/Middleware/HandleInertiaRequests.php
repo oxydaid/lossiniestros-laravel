@@ -38,7 +38,8 @@ class HandleInertiaRequests extends Middleware
                     'isMember' => $user->member_id !== null,
                     'role' => $user->role,
                 ] : null,
-                'storageMode' => [
+                // Only the admin sidebar shows this; visitors have no need to know the database driver.
+                'storageMode' => $user?->role !== 'admin' ? null : [
                     'database' => (string) config('database.default'),
                     'media' => 'public-storage',
                 ],

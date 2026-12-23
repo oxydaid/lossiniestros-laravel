@@ -85,3 +85,9 @@ describe('media upload and deletion', function (): void {
             ->assertJson(['deleted' => false]);
     });
 });
+
+it('hides the database driver from visitors', function (): void {
+    $this->withoutVite();
+
+    $this->get('/')->assertInertia(fn ($page) => $page->where('auth.storageMode', null));
+});

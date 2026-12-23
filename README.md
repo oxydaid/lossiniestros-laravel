@@ -46,7 +46,7 @@
 | Aturan             | `/rules`           | Aturan faksi per kelompok                                  |
 | Galeri             | `/gallery`         | Foto dengan filter kategori                                |
 | SSRP               | `/ssrp`            | Arsip cerita roleplay bergambar beserta chatlog            |
-| IC Story Generator | `/story-generator` | Biografi karakter IC ditulis AI , hasil Markdown   |
+| IC Story Generator | `/story-generator` | Biografi karakter IC ditulis AI , hasil Markdown           |
 
 Pengunjung juga bisa **mendaftar online** lewat tombol _Join_.
 
@@ -148,11 +148,11 @@ Buka **http://localhost:8000**.
 
 ## 🔐 Login Admin
 
-Buka `/admin/login`.
+Buka `/login`.
 
-| Username | Email                       | Password   |
-| -------- | --------------------------- | ---------- |
-| `admin`  | `admin@brandalls94.local` | `password` |
+| Username | Email                     | Password                                                                                    |
+| -------- | ------------------------- | ------------------------------------------------------------------------------------------- |
+| `admin`  | `admin@brandalls94.local` | isi `SEED_ADMIN_PASSWORD` di `.env`, atau dibuat acak dan ditampilkan sekali saat `db:seed` |
 
 > [!WARNING]
 > **Ganti password ini sebelum situs online.** Belum ada menu ganti password, jadi lewat terminal:
@@ -165,11 +165,11 @@ Buka `/admin/login`.
 
 Member login di halaman yang sama (`/admin/login`), lalu diarahkan ke `/profile`. Di sana mereka bisa mengganti nama IC, foto, bio, dan password. Rank, divisi, dan status tetap diatur admin.
 
-| Peran   | Boleh                                                  |
-| ------- | ------------------------------------------------------ |
-| Admin   | Semua halaman admin                                    |
-| Officer | Galeri, SSRP, pelamar rekrutmen, dan profil sendiri    |
-| Member  | Profil sendiri                                         |
+| Peran   | Boleh                                               |
+| ------- | --------------------------------------------------- |
+| Admin   | Semua halaman admin                                 |
+| Officer | Galeri, SSRP, pelamar rekrutmen, dan profil sendiri |
+| Member  | Profil sendiri                                      |
 
 Admin mengangkat officer lewat kolom **Akses** di halaman **Members**.
 

@@ -119,11 +119,12 @@ describe('login and logout', function (): void {
     });
 
     it('seeds default admin account that authenticates with username or email', function (): void {
+        config(['app.seed_admin_password' => 'seed-pass-1234']);
         $this->seed(DatabaseSeeder::class);
 
         $this->post(route('admin.login.store'), [
             'login' => 'admin@brandalls94.local',
-            'password' => 'password',
+            'password' => 'seed-pass-1234',
         ])->assertRedirect(route('admin.dashboard'));
 
         $this->assertAuthenticated();
@@ -131,7 +132,7 @@ describe('login and logout', function (): void {
 
         $this->post(route('admin.login.store'), [
             'login' => 'admin',
-            'password' => 'password',
+            'password' => 'seed-pass-1234',
         ])->assertRedirect(route('admin.dashboard'));
 
         $this->assertAuthenticated();

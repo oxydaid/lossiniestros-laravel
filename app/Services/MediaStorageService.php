@@ -115,6 +115,23 @@ class MediaStorageService
     }
 
     /**
+     * Every text that can name an upload, joined once. A bulk job checks each file against this
+     * instead of running the LIKE scans of isReferenced() per file.
+     */
+    public function referencedText(): string
+    {
+        return implode("\n", [
+            ...GalleryItem::query()->pluck('image_url')->all(),
+            ...LeaveRequest::query()->whereNotNull('proof_url')->pluck('proof_url')->all(),
+            ...Story::query()->toBase()->pluck('panels')->all(),
+            ...Story::query()->pluck('narrative')->all(),
+            ...Member::query()->pluck('avatar_url')->all(),
+            ...Member::query()->pluck('bio')->all(),
+            ...SiteSetting::query()->toBase()->pluck('data')->all(),
+        ]);
+    }
+
+    /**
      * Build the small preview the public pages show in grids. Skips formats GD cannot read.
      */
     public function makeThumbnail(string $relativePath): bool

@@ -2,9 +2,11 @@
 
 namespace App\Services;
 
+use App\Models\Member;
 use App\Models\TreasuryDeposit;
 use App\Models\TreasuryTransaction;
 use App\Models\TreasuryWeek;
+use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -18,6 +20,14 @@ class TreasuryService
 
     /** Goods the weekly dues are paid in, by deposit column. */
     public const DEPOSIT_ITEMS = ['material' => 'Material', 'leather' => 'Kulit'];
+
+    /**
+     * Shown to the public, so never the login name: the character's name, or just the role.
+     */
+    public function staffName(User $user): string
+    {
+        return Member::query()->whereKey($user->member_id)->value('ic_name') ?? ucfirst($user->role);
+    }
 
     /**
      * Totals per item over all time. Weekly deposits count as income next to the ledger.
