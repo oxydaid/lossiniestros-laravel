@@ -41,6 +41,7 @@ const showPreview = ref(false);
 let panelKey = 0;
 const newPanel = (panel: StoryPanel = { image_url: '', text: '' }) => ({
     ...panel,
+    text_bottom: panel.text_bottom ?? '',
     key: ++panelKey,
 });
 const emptyForm = () => ({
@@ -106,10 +107,13 @@ function save() {
     router.visit(editingId.value === null ? store() : update(editingId.value), {
         data: {
             ...form.value,
-            panels: form.value.panels.map(({ image_url, text }) => ({
-                image_url,
-                text,
-            })),
+            panels: form.value.panels.map(
+                ({ image_url, text, text_bottom }) => ({
+                    image_url,
+                    text,
+                    text_bottom,
+                }),
+            ),
         },
         preserveScroll: true,
         onStart: () => (saving.value = true),
@@ -283,6 +287,13 @@ function confirmDelete() {
                         :id="`panel-text-${panel.key}`"
                         v-model="panel.text"
                         :names="participantNames"
+                        label="Chat atas (kiri atas gambar)"
+                    />
+                    <ChatlogEditor
+                        :id="`panel-text-bottom-${panel.key}`"
+                        v-model="panel.text_bottom"
+                        :names="participantNames"
+                        label="Chat bawah (kiri bawah gambar)"
                     />
                     <div class="flex justify-end gap-1.5">
                         <UiButton

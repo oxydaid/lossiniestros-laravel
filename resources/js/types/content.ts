@@ -247,7 +247,10 @@ export interface GalleryItem {
 
 export interface StoryPanel {
     image_url: string;
+    /** Chatlog shown in the top-left of the screenshot. */
     text: string;
+    /** Chatlog shown in the bottom-left; absent on stories saved before it existed. */
+    text_bottom?: string;
 }
 
 export interface Story {
@@ -282,7 +285,10 @@ export interface LeaveRecord {
 }
 
 export type RecruitmentStatus =
-    'pending' | 'interview' | 'accepted' | 'rejected';
+    | 'pending'
+    | 'interview'
+    | 'accepted'
+    | 'rejected';
 
 export interface RecruitmentApplication {
     id: number;

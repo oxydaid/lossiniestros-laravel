@@ -11,7 +11,10 @@ import {
     type ChatKind,
 } from '@/utils/chatlog';
 
-const props = defineProps<{ id: string; names?: string[] }>();
+const props = withDefaults(
+    defineProps<{ id: string; names?: string[]; label?: string }>(),
+    { names: undefined, label: 'Dialog / chatlog' },
+);
 const model = defineModel<string>({ required: true });
 
 const preview = computed(() => parseChatlog(model.value));
@@ -68,7 +71,7 @@ function onKeydown(event: KeyboardEvent) {
 
 <template>
     <div>
-        <UiLabel :for="id">Dialog / chatlog</UiLabel>
+        <UiLabel :for="id">{{ label }}</UiLabel>
         <div
             class="mb-2 flex flex-wrap gap-1.5"
             role="toolbar"

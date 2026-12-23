@@ -24,6 +24,7 @@ class UpsertStoryRequest extends FormRequest
             'panels' => ['required', 'array', 'list', 'max:60'],
             'panels.*.image_url' => ['required', 'string', 'max:500', 'regex:#^(https?://|/)#'],
             'panels.*.text' => ['nullable', 'string', 'max:5000'],
+            'panels.*.text_bottom' => ['nullable', 'string', 'max:5000'],
         ];
     }
 
@@ -41,17 +42,18 @@ class UpsertStoryRequest extends FormRequest
             'panels.*.image_url.required' => 'Setiap panel wajib punya gambar.',
             'panels.*.image_url.regex' => 'Gambar panel harus berupa upload atau URL http/https.',
             'panels.*.text.max' => 'Teks panel maksimal 5000 karakter.',
+            'panels.*.text_bottom.max' => 'Teks bawah panel maksimal 5000 karakter.',
         ];
     }
 
     /**
-     * @return array{title: string, story_date: ?string, participants: string, narrative: string, panels: list<array{image_url: string, text: string}>}
+     * @return array{title: string, story_date: ?string, participants: string, narrative: string, panels: list<array{image_url: string, text: string, text_bottom: string}>}
      */
     public function storyAttributes(): array
     {
         /** @var array<string, mixed> $validated */
         $validated = $this->validated();
-        /** @var list<array{image_url: string, text?: ?string}> $panels */
+        /** @var list<array{image_url: string, text?: ?string, text_bottom?: ?string}> $panels */
         $panels = $validated['panels'];
 
         return [
@@ -62,6 +64,7 @@ class UpsertStoryRequest extends FormRequest
             'panels' => array_map(fn (array $panel): array => [
                 'image_url' => $panel['image_url'],
                 'text' => (string) ($panel['text'] ?? ''),
+                'text_bottom' => (string) ($panel['text_bottom'] ?? ''),
             ], $panels),
         ];
     }

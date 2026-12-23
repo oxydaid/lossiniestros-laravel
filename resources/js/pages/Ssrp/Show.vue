@@ -96,7 +96,7 @@ async function copyShareLink() {
                 v-for="(panel, i) in story.panels"
                 :key="i"
                 v-reveal
-                class="mt-8 border border-white/10 bg-surface"
+                class="@container relative mt-8 border border-white/10 bg-surface"
             >
                 <img
                     :src="panel.image_url"
@@ -104,12 +104,23 @@ async function copyShareLink() {
                     :loading="i ? 'lazy' : 'eager'"
                     class="h-auto w-full"
                 />
+                <!-- In-game chat look: left-aligned over the screenshot, sized to the image width, outlined for any background. -->
                 <figcaption
-                    v-if="panel.text"
-                    class="space-y-1 px-4 py-3.5 text-sm leading-relaxed break-words"
+                    v-for="(text, place) in {
+                        top: panel.text,
+                        bottom: panel.text_bottom,
+                    }"
+                    v-show="text"
+                    :key="place"
+                    :class="[
+                        'absolute inset-x-0 px-[1.5cqw] text-[clamp(9px,1.9cqw,17px)] leading-snug font-semibold break-words [text-shadow:0_0_2px_#000,1px_1px_1px_#000,-1px_-1px_1px_#000,1px_-1px_1px_#000,-1px_1px_1px_#000]',
+                        place === 'top'
+                            ? 'top-0 pt-[1.2cqw]'
+                            : 'bottom-0 pb-[1.2cqw]',
+                    ]"
                 >
                     <ChatLineText
-                        v-for="(line, j) in parseChatlog(panel.text)"
+                        v-for="(line, j) in parseChatlog(text ?? '')"
                         :key="j"
                         :line="line"
                     />

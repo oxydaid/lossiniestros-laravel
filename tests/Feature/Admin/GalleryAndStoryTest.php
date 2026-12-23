@@ -136,3 +136,14 @@ it('creates, filters and deletes gallery photos', function (): void {
     $this->delete(route('admin.gallery.destroy', GalleryItem::where('title', 'Meet')->sole()));
     Storage::disk('public')->assertMissing('uploads/photo.webp');
 });
+
+it('keeps a top and a bottom chatlog per panel', function (): void {
+    $this->actingAs(User::factory()->create());
+
+    $this->post(route('admin.ssrp.store'), [
+        'title' => 'Ep 1',
+        'panels' => [['image_url' => '/a.webp', 'text' => 'Kanata says: halo', 'text_bottom' => '/me pergi']],
+    ])->assertSessionHasNoErrors();
+
+    expect(Story::sole()->panels)->toBe([['image_url' => '/a.webp', 'text' => 'Kanata says: halo', 'text_bottom' => '/me pergi']]);
+});
