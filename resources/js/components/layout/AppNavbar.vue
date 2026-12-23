@@ -20,6 +20,7 @@ import {
     Users,
     Wallet,
     X,
+    LogIn,
 } from 'lucide-vue-next';
 import {
     DropdownMenuContent,
@@ -29,6 +30,7 @@ import {
     DropdownMenuTrigger,
 } from 'reka-ui';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { showLogin } from '@/actions/App/Http/Controllers/Admin/AuthController';
 import { index as galleryIndex } from '@/actions/App/Http/Controllers/GalleryController';
 import { index as homeIndex } from '@/actions/App/Http/Controllers/HomeController';
 import { show as icStory } from '@/actions/App/Http/Controllers/IcStoryController';
@@ -56,6 +58,7 @@ const isScrolled = ref(false);
 
 const brand = computed(() => page.props.site.brand);
 const isMember = computed(() => page.props.auth?.user?.isMember ?? false);
+const isGuest = computed(() => !page.props.auth?.user);
 const currentPath = computed(() => page.url.split('?')[0].split('#')[0]);
 const isHome = computed(() => currentPath.value === homeIndex.url());
 
@@ -307,6 +310,20 @@ function handleJoinClick() {
                         </DropdownMenuContent>
                     </DropdownMenuPortal>
                 </DropdownMenuRoot>
+
+                <Link
+                    v-if="isGuest"
+                    :href="showLogin.url()"
+                    :class="[
+                        'flex items-center gap-1.5 py-2 transition hover:text-gold',
+                        isActive(showLogin.url())
+                            ? 'font-semibold text-gold'
+                            : '',
+                    ]"
+                >
+                    <LogIn class="h-3.5 w-3.5" aria-hidden="true" />
+                    Login Anggota
+                </Link>
             </div>
 
             <div class="flex shrink-0 items-center gap-2.5">
@@ -395,6 +412,14 @@ function handleJoinClick() {
                     />
                     <span>{{ item.label }}</span>
                 </a>
+                <Link
+                    v-if="isGuest"
+                    :href="showLogin.url()"
+                    class="flex items-center gap-3 rounded-md px-3 py-2.5 transition hover:bg-white/5 hover:text-gold"
+                >
+                    <LogIn class="h-4 w-4 text-gold" aria-hidden="true" />
+                    <span>Login Anggota</span>
+                </Link>
                 <Link
                     v-if="isMember"
                     :href="profile.url()"
