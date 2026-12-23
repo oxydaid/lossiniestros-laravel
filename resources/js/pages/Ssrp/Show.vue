@@ -98,6 +98,7 @@ async function copyShareLink() {
                 :panel="panel"
                 :alt="`${story.title}, panel ${i + 1}`"
                 :loading="i ? 'lazy' : 'eager'"
+                :download-name="`ssrp-${story.id}-panel-${i + 1}`"
                 class="mt-8"
             />
         </article>

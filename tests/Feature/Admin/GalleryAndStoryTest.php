@@ -143,19 +143,19 @@ it('keeps a top and a bottom chatlog per panel', function (): void {
     $this->post(route('admin.ssrp.store'), [
         'title' => 'Ep 1',
         'panels' => [
-            ['image_url' => '/a.webp', 'text' => 'Kanata says: halo', 'text_bottom' => '/me pergi', 'chat_size' => 'sm'],
+            ['image_url' => '/a.webp', 'text' => 'Kanata says: halo', 'text_bottom' => '/me pergi', 'chat_scale' => 50],
             ['image_url' => '/b.webp', 'text' => ''],
         ],
     ])->assertSessionHasNoErrors();
 
     expect(Story::sole()->panels)->toBe([
-        ['image_url' => '/a.webp', 'text' => 'Kanata says: halo', 'text_bottom' => '/me pergi', 'chat_size' => 'sm'],
-        ['image_url' => '/b.webp', 'text' => '', 'text_bottom' => '', 'chat_size' => 'md'],
+        ['image_url' => '/a.webp', 'text' => 'Kanata says: halo', 'text_bottom' => '/me pergi', 'chat_scale' => 50],
+        ['image_url' => '/b.webp', 'text' => '', 'text_bottom' => '', 'chat_scale' => 100],
     ]);
     $this->post(route('admin.ssrp.store'), [
         'title' => 'Ep 2',
-        'panels' => [['image_url' => '/a.webp', 'chat_size' => 'huge']],
-    ])->assertSessionHasErrors('panels.0.chat_size');
+        'panels' => [['image_url' => '/a.webp', 'chat_scale' => 200], ['image_url' => '/b.webp', 'chat_scale' => 85], ['image_url' => '/c.webp', 'chat_scale' => 40]],
+    ])->assertSessionHasErrors(['panels.0.chat_scale', 'panels.1.chat_scale', 'panels.2.chat_scale']);
 });
 
 it('hides a photo from the public gallery without deleting it', function (): void {

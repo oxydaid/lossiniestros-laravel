@@ -253,8 +253,8 @@ export interface StoryPanel {
     text: string;
     /** Chatlog shown in the bottom-left; absent on stories saved before it existed. */
     text_bottom?: string;
-    /** Chat font size over the screenshot; md when absent. */
-    chat_size?: 'sm' | 'md' | 'lg';
+    /** Chat size over the screenshot in percent (80-130); 100 when absent. */
+    chat_scale?: number;
 }
 
 export interface Story {

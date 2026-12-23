@@ -6,8 +6,10 @@ use App\Http\Requests\GenerateStoryRequest;
 use App\Services\IcStoryGenerator;
 use App\Services\SeoMetaBuilder;
 use App\Services\SiteContentService;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\RateLimiter;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -61,8 +63,9 @@ class IcStoryController extends Controller
      */
     private function quota(Request $request): array
     {
-        return collect(RateLimiter::limiter('ic-story')($request))
-            ->map(function ($limit): array {
+        return collect(Arr::wrap(RateLimiter::limiter('ic-story')($request)))
+            ->whereInstanceOf(Limit::class)
+            ->map(function (Limit $limit): array {
                 // Same key the throttle:ic-story middleware counts under.
                 $key = md5('ic-story'.$limit->key);
 

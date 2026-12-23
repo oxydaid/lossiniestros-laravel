@@ -36,6 +36,7 @@ Route::get('/structure', [OrganizationPageController::class, 'structure'])->name
 Route::get('/rules', [OrganizationPageController::class, 'rules'])->name('rules');
 Route::get('/gallery', [GalleryController::class, 'index'])->name('gallery.index');
 Route::get('/ssrp', [StoryController::class, 'index'])->name('ssrp.index');
+Route::get('/ssrp-maker', [StoryController::class, 'maker'])->name('ssrp.maker');
 Route::get('/ssrp/{story}', [StoryController::class, 'show'])->whereNumber('story')->name('ssrp.show');
 Route::get('/treasury', [TreasuryController::class, 'index'])->name('treasury.index');
 Route::get('/treasury/deposits', [TreasuryController::class, 'deposits'])->name('treasury.deposits');

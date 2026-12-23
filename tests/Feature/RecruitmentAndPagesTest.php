@@ -104,6 +104,12 @@ it('renders the structure and rules pages', function (): void {
         ->has('rules.groups'));
 });
 
+it('opens the SSRP maker to guests', function (): void {
+    $this->get(route('ssrp.maker'))->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->component('Ssrp/Maker')
+        ->has('seo'));
+});
+
 it('shows a member profile with its own preview image', function (): void {
     $member = Member::factory()->create(['bio' => '**Tangan kanan** boss.', 'avatar_url' => '/storage/uploads/boss.webp']);
     Member::factory()->create(['division' => $member->division]);

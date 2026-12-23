@@ -7,7 +7,7 @@ import {
     store,
     update,
 } from '@/actions/App/Http/Controllers/Admin/StoryController';
-import ChatlogEditor from '@/components/admin/ChatlogEditor.vue';
+import ChatlogEditor from '@/components/common/ChatlogEditor.vue';
 import ImageInput from '@/components/admin/ImageInput.vue';
 import DeleteConfirmDialog from '@/components/common/DeleteConfirmDialog.vue';
 import SsrpPanel from '@/components/common/SsrpPanel.vue';
@@ -38,18 +38,18 @@ const toast = useToast();
 const deleting = ref(false);
 const showPreview = ref(false);
 
-const chatSizes = [
-    { value: 'sm', label: 'Kecil' },
-    { value: 'md', label: 'Sedang' },
-    { value: 'lg', label: 'Besar' },
-] as const;
+// Gives every panel this panel's chat size, so one story reads evenly.
+function applyScaleToAll(scale: number) {
+    form.value.panels.forEach((panel) => (panel.chat_scale = scale));
+    toast.success(`Ukuran chat ${scale}% diterapkan ke semua panel.`);
+}
 
 // `key` keeps each panel's inputs with it when panels are moved or removed.
 let panelKey = 0;
 const newPanel = (panel: StoryPanel = { image_url: '', text: '' }) => ({
     ...panel,
     text_bottom: panel.text_bottom ?? '',
-    chat_size: panel.chat_size ?? 'md',
+    chat_scale: panel.chat_scale ?? 100,
     key: ++panelKey,
 });
 const emptyForm = () => ({
@@ -116,11 +116,11 @@ function save() {
         data: {
             ...form.value,
             panels: form.value.panels.map(
-                ({ image_url, text, text_bottom, chat_size }) => ({
+                ({ image_url, text, text_bottom, chat_scale }) => ({
                     image_url,
                     text,
                     text_bottom,
-                    chat_size,
+                    chat_scale,
                 }),
             ),
         },
@@ -307,32 +307,39 @@ function confirmDelete() {
                         <SsrpPanel
                             :panel="panel"
                             :alt="`Pratinjau panel ${index + 1}`"
+                            :download-name="`ssrp-panel-${index + 1}`"
                         />
                     </div>
                     <div
                         class="flex flex-wrap items-center justify-between gap-2"
                     >
-                        <div
-                            class="inline-flex items-center gap-1.5 text-[10px] tracking-wider text-white/50 uppercase"
-                            role="radiogroup"
-                            aria-label="Ukuran chat di gambar"
-                        >
-                            Ukuran chat
-                            <button
-                                v-for="size in chatSizes"
-                                :key="size.value"
-                                type="button"
-                                role="radio"
-                                :aria-checked="panel.chat_size === size.value"
-                                :class="[
-                                    'cursor-pointer border px-2.5 py-1 transition',
-                                    panel.chat_size === size.value
-                                        ? 'border-gold bg-gold font-bold text-dark'
-                                        : 'border-white/15 text-white/65 hover:border-gold',
-                                ]"
-                                @click="panel.chat_size = size.value"
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <label
+                                :for="`panel-scale-${panel.key}`"
+                                class="text-[10px] tracking-wider whitespace-nowrap text-white/50 uppercase"
                             >
-                                {{ size.label }}
+                                Ukuran chat
+                                <span class="text-gold tabular-nums"
+                                    >{{ panel.chat_scale }}%</span
+                                >
+                            </label>
+                            <input
+                                :id="`panel-scale-${panel.key}`"
+                                v-model.number="panel.chat_scale"
+                                type="range"
+                                min="50"
+                                max="130"
+                                step="10"
+                                list="chat-scale-steps"
+                                class="w-36 cursor-pointer accent-gold"
+                            />
+                            <button
+                                v-if="form.panels.length > 1"
+                                type="button"
+                                class="cursor-pointer border border-white/15 px-2.5 py-1 text-[10px] tracking-wider text-white/65 uppercase transition hover:border-gold hover:text-gold"
+                                @click="applyScaleToAll(panel.chat_scale)"
+                            >
+                                Terapkan ke semua panel
                             </button>
                         </div>
                         <div class="flex justify-end gap-1.5">
@@ -376,6 +383,10 @@ function confirmDelete() {
                         </div>
                     </div>
                 </fieldset>
+
+                <datalist id="chat-scale-steps">
+                    <option v-for="n in 9" :key="n" :value="40 + n * 10" />
+                </datalist>
 
                 <UiButton
                     variant="outline"

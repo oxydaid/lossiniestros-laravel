@@ -6,6 +6,7 @@ import {
     ChevronDown,
     Compass,
     Home,
+    ImagePlus,
     Images,
     CalendarOff,
     Landmark,
@@ -41,7 +42,10 @@ import {
 } from '@/actions/App/Http/Controllers/OrganizationPageController';
 import { create as leave } from '@/actions/App/Http/Controllers/LeaveController';
 import { show as profile } from '@/actions/App/Http/Controllers/ProfileController';
-import { index as storiesIndex } from '@/actions/App/Http/Controllers/StoryController';
+import {
+    index as storiesIndex,
+    maker as storiesMaker,
+} from '@/actions/App/Http/Controllers/StoryController';
 import {
     cash as treasuryCash,
     deposits as treasuryDeposits,
@@ -70,7 +74,7 @@ const navSections = [
 ] as const;
 
 // Grouped so new pages do not widen the desktop bar.
-const pageGroups = [
+const baseGroups = [
     {
         label: 'Organisasi',
         links: [
@@ -96,6 +100,7 @@ const pageGroups = [
                 label: 'SSRP Stories',
                 icon: BookImage,
             },
+            { href: storiesMaker.url(), label: 'SSRP Maker', icon: ImagePlus },
             { href: icStory.url(), label: 'IC Story Generator', icon: PenLine },
         ],
     },
@@ -121,6 +126,18 @@ const pageGroups = [
         ],
     },
 ] as const;
+
+const memberGroup = {
+    label: 'Anggota',
+    links: [
+        { href: profile.url(), label: 'Profil Saya', icon: Users },
+        { href: leave.url(), label: 'Form Izin', icon: CalendarOff },
+    ],
+};
+
+const pageGroups = computed(() =>
+    isMember.value ? [...baseGroups, memberGroup] : baseGroups,
+);
 
 const isActive = (href: string) =>
     currentPath.value === href ||
@@ -327,20 +344,6 @@ function handleJoinClick() {
             </div>
 
             <div class="flex shrink-0 items-center gap-2.5">
-                <Link
-                    v-if="isMember"
-                    :href="profile.url()"
-                    class="hidden text-[10px] tracking-[.18em] whitespace-nowrap text-white/70 uppercase transition hover:text-gold lg:inline-flex"
-                >
-                    Profil Saya
-                </Link>
-                <Link
-                    v-if="isMember"
-                    :href="leave.url()"
-                    class="hidden text-[10px] tracking-[.18em] whitespace-nowrap text-white/70 uppercase transition hover:text-gold lg:inline-flex"
-                >
-                    Form Izin
-                </Link>
                 <button
                     type="button"
                     class="hidden cursor-pointer border border-gold/60 px-4 py-2 text-[10px] tracking-[.18em] whitespace-nowrap text-gold uppercase transition hover:bg-gold hover:text-dark sm:inline-flex"
@@ -419,22 +422,6 @@ function handleJoinClick() {
                 >
                     <LogIn class="h-4 w-4 text-gold" aria-hidden="true" />
                     <span>Login Anggota</span>
-                </Link>
-                <Link
-                    v-if="isMember"
-                    :href="profile.url()"
-                    class="flex items-center gap-3 rounded-md px-3 py-2.5 transition hover:bg-white/5 hover:text-gold"
-                >
-                    <Users class="h-4 w-4 text-gold" aria-hidden="true" />
-                    <span>Profil Saya</span>
-                </Link>
-                <Link
-                    v-if="isMember"
-                    :href="leave.url()"
-                    class="flex items-center gap-3 rounded-md px-3 py-2.5 transition hover:bg-white/5 hover:text-gold"
-                >
-                    <CalendarOff class="h-4 w-4 text-gold" aria-hidden="true" />
-                    <span>Form Izin</span>
                 </Link>
                 <template v-for="group in pageGroups" :key="group.label">
                     <p

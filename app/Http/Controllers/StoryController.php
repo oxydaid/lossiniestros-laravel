@@ -77,4 +77,18 @@ class StoryController extends Controller
             'seo' => $seo,
         ])->withViewData(['seo' => $seo]);
     }
+
+    public function maker(): Response
+    {
+        $content = $this->siteContent->getPublicContent();
+        $brand = (string) data_get($content, 'brand.name');
+        $seo = $this->seo->forPage(
+            $content,
+            '/ssrp-maker',
+            "SSRP Maker — {$brand}",
+            'Tulis chatlog roleplay langsung di atas screenshot dan unduh sebagai PNG. Semua berjalan di browser.',
+        );
+
+        return Inertia::render('Ssrp/Maker', ['seo' => $seo])->withViewData(['seo' => $seo]);
+    }
 }
