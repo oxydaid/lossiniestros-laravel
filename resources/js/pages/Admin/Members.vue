@@ -72,11 +72,31 @@ function changeRole(member: Member, event: Event) {
     router.put(memberRole.url(member.id), { role }, { preserveScroll: true });
 }
 
-function issueAccount(member: Member) {
-    const question = `Buat password baru untuk ${member.ic_name}? Password lama (jika ada) tidak berlaku lagi.`;
-    if (!window.confirm(question)) return;
+const accountTarget = ref<Member | null>(null);
+const accountPassword = ref('');
+const accountSaving = ref(false);
 
-    router.post(memberAccount.url(member.id), {}, { preserveScroll: true });
+function issueAccount(member: Member) {
+    accountPassword.value = '';
+    accountTarget.value = member;
+}
+
+function saveAccount() {
+    if (!accountTarget.value) return;
+    router.post(
+        memberAccount.url(accountTarget.value.id),
+        { password: accountPassword.value },
+        {
+            preserveScroll: true,
+            onStart: () => (accountSaving.value = true),
+            onSuccess: () => (accountTarget.value = null),
+            onError: (errors) => toast.error(Object.values(errors)[0]),
+            onFinish: () => {
+                accountSaving.value = false;
+                accountPassword.value = '';
+            },
+        },
+    );
 }
 
 const emptyForm = (): MemberPayload => ({
@@ -397,9 +417,46 @@ function confirmDelete() {
             </div>
 
             <UiDialog
+                :open="accountTarget !== null"
+                :title="`Akun login ${accountTarget?.ic_name ?? ''}`"
+                description="Ketik password untuk anggota ini. Jika akun sudah ada, password lamanya tidak berlaku lagi."
+                max-width-class="max-w-md"
+                @update:open="(v) => !v && (accountTarget = null)"
+            >
+                <form class="space-y-4" @submit.prevent="saveAccount">
+                    <div>
+                        <UiLabel for="account-password"
+                            >Password baru *</UiLabel
+                        >
+                        <UiInput
+                            id="account-password"
+                            v-model="accountPassword"
+                            type="text"
+                            autocomplete="new-password"
+                            required
+                            minlength="8"
+                            maxlength="72"
+                            placeholder="Minimal 8 karakter"
+                        />
+                    </div>
+                    <div class="flex justify-end gap-2">
+                        <UiButton
+                            variant="outline"
+                            @click="accountTarget = null"
+                        >
+                            Batal
+                        </UiButton>
+                        <UiButton type="submit" :disabled="accountSaving">
+                            {{ accountSaving ? 'Menyimpan...' : 'Simpan' }}
+                        </UiButton>
+                    </div>
+                </form>
+            </UiDialog>
+
+            <UiDialog
                 :open="issued !== null"
                 :title="`Akun ${issued?.member ?? ''}`"
-                description="Catat dan kirim ke anggota. Password ini hanya tampil sekali."
+                description="Catat dan kirim ke anggota."
                 max-width-class="max-w-md"
                 @update:open="issued = null"
             >

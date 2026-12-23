@@ -12,6 +12,7 @@ use App\Services\SeoMetaBuilder;
 use App\Services\SiteContentService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -75,9 +76,14 @@ class MemberController extends Controller
         ]);
     }
 
-    public function account(Member $member, MemberAccountService $accounts): RedirectResponse
+    public function account(Request $request, Member $member, MemberAccountService $accounts): RedirectResponse
     {
-        return back()->with('account', ['member' => $member->ic_name, ...$accounts->issue($member)]);
+        $password = $request->validate(
+            ['password' => ['required', 'string', Password::defaults(), 'max:72']],
+            ['password.required' => 'Password wajib diisi.', 'password.min' => 'Password minimal 8 karakter.'],
+        )['password'];
+
+        return back()->with('account', ['member' => $member->ic_name, ...$accounts->issue($member, $password)]);
     }
 
     public function role(Request $request, Member $member): RedirectResponse

@@ -75,9 +75,10 @@ it('lets an admin issue a login and removes it with the member', function (): vo
     $member = Member::factory()->create();
 
     $this->actingAs(User::factory()->create())
-        ->post(route('admin.members.account', $member))
-        ->assertSessionHas('account.password');
+        ->post(route('admin.members.account', $member), ['password' => 'pilihan-admin'])
+        ->assertSessionHas('account.password', 'pilihan-admin');
     $this->assertDatabaseHas('users', ['member_id' => $member->id]);
+    $this->post(route('admin.members.account', $member), ['password' => 'pendek'])->assertSessionHasErrors('password');
 
     $member->delete();
     $this->assertDatabaseMissing('users', ['member_id' => $member->id]);

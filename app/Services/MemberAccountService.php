@@ -9,12 +9,12 @@ use Illuminate\Support\Str;
 class MemberAccountService
 {
     /**
-     * Create the member's login, or give the existing one a new password.
-     * The plain password is only available from this return value.
+     * Create the member's login, or give the existing one a new password: the admin's own,
+     * or a random one (bulk command). The plain password is only available from this return value.
      *
      * @return array{username: string, password: string}
      */
-    public function issue(Member $member): array
+    public function issue(Member $member, ?string $password = null): array
     {
         $user = User::query()->firstWhere('member_id', $member->id);
         if ($user === null) {
@@ -22,7 +22,7 @@ class MemberAccountService
             $user = new User(['member_id' => $member->id, 'role' => 'member', 'name' => $username, 'email' => "{$username}@member.local"]);
         }
 
-        $password = Str::password(12, symbols: false);
+        $password ??= Str::password(12, symbols: false);
         $user->password = $password;
         $user->setRememberToken(Str::random(60));
         $user->save();
