@@ -79,7 +79,8 @@ class MemberController extends Controller
     public function account(Request $request, Member $member, MemberAccountService $accounts): RedirectResponse
     {
         $password = $request->validate(
-            ['password' => ['required', 'string', Password::defaults(), 'max:72']],
+            // Members only need 8 characters; the strict production rules are for admins.
+            ['password' => ['required', 'string', Password::min(8), 'max:72']],
             ['password.required' => 'Password wajib diisi.', 'password.min' => 'Password minimal 8 karakter.'],
         )['password'];
 

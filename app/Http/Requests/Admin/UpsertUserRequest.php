@@ -25,7 +25,8 @@ class UpsertUserRequest extends FormRequest
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user)],
             'role' => ['required', Rule::in(['admin', 'officer'])],
             // Required for a new user; blank on edit keeps the current password.
-            'password' => [$user ? 'nullable' : 'required', 'string', Password::defaults()],
+            // Strict rules for admins; officers only need 8 characters.
+            'password' => [$user ? 'nullable' : 'required', 'string', $this->input('role') === 'admin' ? Password::defaults() : Password::min(8)],
         ];
     }
 

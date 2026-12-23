@@ -103,7 +103,8 @@ class ProfileController extends Controller
     {
         $validated = $request->validate([
             'current_password' => ['required', 'current_password'],
-            'password' => ['required', 'confirmed', Password::defaults()],
+            // Strict rules only guard admin accounts; members and officers need 8 characters.
+            'password' => ['required', 'confirmed', $request->user()?->role === 'admin' ? Password::defaults() : Password::min(8)],
         ], [
             'current_password.current_password' => 'Password lama salah.',
             'password.confirmed' => 'Konfirmasi password tidak sama.',

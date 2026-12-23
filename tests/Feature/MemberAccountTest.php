@@ -8,6 +8,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rules\Password;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(fn () => Cache::flush());
@@ -121,4 +122,26 @@ it('keeps an account after restore only when the id is still the same character'
 
     $this->assertDatabaseHas('users', ['member_id' => $kept->id]);
     $this->assertDatabaseMissing('users', ['member_id' => $swapped->id]);
+});
+
+it('asks members for 8 characters but keeps the strict rules for admins', function (): void {
+    // What production uses (minus the breach lookup, which needs the network).
+    Password::defaults(fn () => Password::min(12)->mixedCase()->numbers()->symbols());
+    // Static, so reset it for the tests that run after this one.
+    $this->beforeApplicationDestroyed(fn () => Password::$defaultCallback = null);
+    $member = Member::factory()->create();
+    $admin = User::factory()->create(['role' => 'admin', 'password' => 'lama-rahasia']);
+
+    $this->actingAs($admin)->post(route('admin.members.account', $member), ['password' => 'simpel88'])
+        ->assertSessionHasNoErrors();
+    $this->put(route('profile.password'), ['current_password' => 'lama-rahasia', 'password' => 'simpel88', 'password_confirmation' => 'simpel88'])
+        ->assertSessionHasErrors('password');
+    $this->post(route('admin.users.store'), ['name' => 'opsir', 'email' => 'opsir@example.com', 'role' => 'officer', 'password' => 'simpel88'])
+        ->assertSessionHasNoErrors();
+    $this->post(route('admin.users.store'), ['name' => 'bos', 'email' => 'bos@example.com', 'role' => 'admin', 'password' => 'simpel88'])
+        ->assertSessionHasErrors('password');
+
+    $user = User::query()->where('member_id', $member->id)->sole();
+    $this->actingAs($user)->put(route('profile.password'), ['current_password' => 'simpel88', 'password' => 'baru1234', 'password_confirmation' => 'baru1234'])
+        ->assertSessionHasNoErrors();
 });
