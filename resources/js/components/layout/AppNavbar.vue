@@ -139,6 +139,27 @@ const pageGroups = computed(() =>
     isMember.value ? [...baseGroups, memberGroup] : baseGroups,
 );
 
+// Desktop only: guests reach login from the Organisasi dropdown; mobile keeps its own link.
+const desktopGroups = computed(() =>
+    isGuest.value
+        ? pageGroups.value.map((group) =>
+              group.label === 'Organisasi'
+                  ? {
+                        ...group,
+                        links: [
+                            ...group.links,
+                            {
+                                href: showLogin.url(),
+                                label: 'Login Anggota',
+                                icon: LogIn,
+                            },
+                        ],
+                    }
+                  : group,
+          )
+        : pageGroups.value,
+);
+
 const isActive = (href: string) =>
     currentPath.value === href ||
     // The other treasury pages have their own link.
@@ -280,7 +301,7 @@ function handleJoinClick() {
                 </DropdownMenuRoot>
 
                 <DropdownMenuRoot
-                    v-for="group in pageGroups"
+                    v-for="group in desktopGroups"
                     :key="group.label"
                     :modal="false"
                 >
@@ -327,20 +348,6 @@ function handleJoinClick() {
                         </DropdownMenuContent>
                     </DropdownMenuPortal>
                 </DropdownMenuRoot>
-
-                <Link
-                    v-if="isGuest"
-                    :href="showLogin.url()"
-                    :class="[
-                        'flex items-center gap-1.5 py-2 transition hover:text-gold',
-                        isActive(showLogin.url())
-                            ? 'font-semibold text-gold'
-                            : '',
-                    ]"
-                >
-                    <LogIn class="h-3.5 w-3.5" aria-hidden="true" />
-                    Login Anggota
-                </Link>
             </div>
 
             <div class="flex shrink-0 items-center gap-2.5">
