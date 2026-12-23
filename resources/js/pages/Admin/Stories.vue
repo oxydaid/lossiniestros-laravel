@@ -285,15 +285,9 @@ function confirmDelete() {
                     />
                     <ChatlogEditor
                         :id="`panel-text-${panel.key}`"
-                        v-model="panel.text"
+                        v-model:top="panel.text"
+                        v-model:bottom="panel.text_bottom"
                         :names="participantNames"
-                        label="Chat atas (kiri atas gambar)"
-                    />
-                    <ChatlogEditor
-                        :id="`panel-text-bottom-${panel.key}`"
-                        v-model="panel.text_bottom"
-                        :names="participantNames"
-                        label="Chat bawah (kiri bawah gambar)"
                     />
                     <div class="flex justify-end gap-1.5">
                         <UiButton

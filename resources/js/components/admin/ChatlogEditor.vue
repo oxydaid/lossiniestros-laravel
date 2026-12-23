@@ -11,13 +11,23 @@ import {
     type ChatKind,
 } from '@/utils/chatlog';
 
-const props = withDefaults(
-    defineProps<{ id: string; names?: string[]; label?: string }>(),
-    { names: undefined, label: 'Dialog / chatlog' },
-);
-const model = defineModel<string>({ required: true });
+const props = defineProps<{ id: string; names?: string[] }>();
+// Two places on the screenshot; one toolbar formats whichever field was used last.
+const top = defineModel<string>('top', { required: true });
+const bottom = defineModel<string>('bottom', { required: true });
+const fields = { top, bottom };
+type Place = keyof typeof fields;
+const places: { place: Place; label: string }[] = [
+    { place: 'top', label: 'Chat atas (kiri atas gambar)' },
+    { place: 'bottom', label: 'Chat bawah (kiri bawah gambar)' },
+];
+const active = ref<Place>('top');
+const fieldId = (place: Place) => `${props.id}-${place}`;
 
-const preview = computed(() => parseChatlog(model.value));
+const preview = computed(() => ({
+    top: parseChatlog(top.value),
+    bottom: parseChatlog(bottom.value),
+}));
 const speaker = ref('');
 
 // Alt+1 … Alt+9, Alt+0 pick the formats in the order of the buttons.
@@ -25,7 +35,10 @@ const shortcut = (index: number) => (index + 1) % 10;
 
 /** Rewrites every line the cursor or selection touches. */
 function editLines(transform: (line: string) => string) {
-    const field = document.getElementById(props.id) as HTMLTextAreaElement;
+    const model = fields[active.value];
+    const field = document.getElementById(
+        fieldId(active.value),
+    ) as HTMLTextAreaElement;
     const text = model.value;
     const { selectionStart, selectionEnd } = field;
     const end =
@@ -71,7 +84,6 @@ function onKeydown(event: KeyboardEvent) {
 
 <template>
     <div>
-        <UiLabel :for="id">{{ label }}</UiLabel>
         <div
             class="mb-2 flex flex-wrap gap-1.5"
             role="toolbar"
@@ -86,6 +98,7 @@ function onKeydown(event: KeyboardEvent) {
                     'cursor-pointer border border-white/15 bg-dark/90 px-2.5 py-1 text-[11px] font-semibold transition hover:border-gold',
                     item.color,
                 ]"
+                @mousedown.prevent
                 @click="format(item.kind)"
             >
                 {{ item.label }}
@@ -114,30 +127,52 @@ function onKeydown(event: KeyboardEvent) {
                 :key="name"
                 type="button"
                 class="cursor-pointer border border-white/15 bg-dark/90 px-2.5 py-1 text-[11px] text-white/75 transition hover:border-gold hover:text-gold"
+                @mousedown.prevent
                 @click="addName(name)"
             >
                 {{ name }}
             </button>
         </div>
-        <UiTextarea
-            :id="id"
-            v-model="model"
-            rows="4"
-            maxlength="5000"
-            placeholder="/me membuka pintu gudang&#10;Carlos: Semua aman?&#10;/r Unit 3 siap"
-            @keydown="onKeydown"
-        />
-        <p class="mt-1 text-[10px] text-white/40">
-            Pilih baris lalu klik format, atau tekan Alt+angka. Teks tanpa
-            perintah = chat biasa; (( teks )) = OOC. "Nama: teks" menebalkan
-            nama.
+        <p class="mb-3 text-[10px] text-white/40">
+            Klik di kolom atas atau bawah, pilih baris, lalu klik format atau
+            tekan Alt+angka. Teks tanpa perintah = chat biasa; (( teks )) = OOC;
+            "Nama: teks" menebalkan nama.
         </p>
-        <div
-            v-if="preview.length"
-            class="mt-2 space-y-0.5 border border-white/10 bg-black/40 px-3 py-2 text-xs break-words"
-            aria-label="Pratinjau warna"
-        >
-            <ChatLineText v-for="(line, i) in preview" :key="i" :line="line" />
+
+        <div class="grid gap-3 lg:grid-cols-2">
+            <div v-for="{ place, label } in places" :key="place">
+                <UiLabel
+                    :for="fieldId(place)"
+                    :class="active === place ? 'text-gold' : ''"
+                >
+                    {{ label }}
+                </UiLabel>
+                <UiTextarea
+                    :id="fieldId(place)"
+                    v-model="fields[place].value"
+                    rows="4"
+                    maxlength="5000"
+                    :class="active === place ? 'border-gold/60' : ''"
+                    :placeholder="
+                        place === 'top'
+                            ? '/me membuka pintu gudang\nCarlos: Semua aman?'
+                            : '/r Unit 3 siap'
+                    "
+                    @focus="active = place"
+                    @keydown="onKeydown"
+                />
+                <div
+                    v-if="preview[place].length"
+                    class="mt-2 space-y-0.5 border border-white/10 bg-black/60 px-3 py-2 text-xs break-words"
+                    :aria-label="`Pratinjau warna ${label}`"
+                >
+                    <ChatLineText
+                        v-for="(line, i) in preview[place]"
+                        :key="i"
+                        :line="line"
+                    />
+                </div>
+            </div>
         </div>
     </div>
 </template>

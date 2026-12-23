@@ -56,7 +56,7 @@ export const CHAT_FORMATS: ChatFormat[] = [
         label: 'Phone',
         command: '/p',
         aliases: ['/phone'],
-        color: 'text-[#ffee33]',
+        color: 'text-[#ffff00]',
     },
     {
         kind: 'radio',
@@ -77,7 +77,7 @@ export const CHAT_FORMATS: ChatFormat[] = [
         label: 'Megaphone',
         command: '/m',
         aliases: ['/megaphone'],
-        color: 'text-[#ffee33]',
+        color: 'text-[#ffff00]',
     },
     {
         kind: 'low',
@@ -119,15 +119,15 @@ const BY_COMMAND = new Map(
 
 const TIMESTAMP = /^\s*\[\d{1,2}:\d{2}(:\d{2})?\]\s*/;
 const COMMAND = /^(\/[a-z]+)(?:\s+(.*))?$/is;
-// "Alex Shandy: ..." or "Carlos says: ...": a capitalised name, then a colon and a space.
-const NAME = /^(\p{Lu}[\p{L}\p{M}_ .'-]{1,39}):\s+(.*)$/su;
+// "Alex Shandy: ...", "Carlos says : ..." or "Kimberly ( Italian Accent ) Says:...": a capitalised name, then a colon.
+const NAME = /^(\p{Lu}[\p{L}\p{M}_ .'()-]{1,59}?)\s*:\s*(.*)$/su;
 
 function splitName(text: string): { name: string; body: string } {
     const [, name = '', body = text] = text.match(NAME) ?? [];
     return { name, body };
 }
 
-// Accepts typed commands (/me, /r, /low ...), "Name: text" and pasted SA-MP chatlog lines ("* Name ..." / "* ... (( Name ))").
+// Accepts typed commands (/me, /r, /low ...), "Name: text" and pasted SA-MP chatlog lines ("* Name ..." or "*Name ..." / "* ... (( Name ))").
 export function parseChatlog(raw: string): ChatLine[] {
     return raw
         .split('\n')
@@ -137,7 +137,7 @@ export function parseChatlog(raw: string): ChatLine[] {
             const [, command = '', rest = ''] = line.match(COMMAND) ?? [];
             const kind = BY_COMMAND.get(command.toLowerCase());
             if (kind) return { kind, command, ...splitName(rest) };
-            if (line.startsWith('* '))
+            if (/^\*\s*\p{L}/u.test(line))
                 return {
                     kind: /\(\(.*\)\)$/.test(line) ? 'do' : 'me',
                     command: '',
