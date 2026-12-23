@@ -41,6 +41,33 @@
         overflow-x: clip;
     }
 
+    /* Dark native date/time pickers: dark popup, gold clickable icon. */
+    input[type='date'],
+    input[type='time'],
+    input[type='datetime-local'] {
+        color-scheme: dark;
+        min-height: 2.5rem;
+        cursor: pointer;
+    }
+
+    input[type='date']::-webkit-calendar-picker-indicator,
+    input[type='time']::-webkit-calendar-picker-indicator,
+    input[type='datetime-local']::-webkit-calendar-picker-indicator {
+        cursor: pointer;
+        padding: 0.25rem;
+        border-radius: 0.25rem;
+        opacity: 0.75;
+        filter: invert(62%) sepia(60%) saturate(500%) hue-rotate(310deg);
+        transition: opacity 0.15s, background-color 0.15s;
+    }
+
+    input[type='date']::-webkit-calendar-picker-indicator:hover,
+    input[type='time']::-webkit-calendar-picker-indicator:hover,
+    input[type='datetime-local']::-webkit-calendar-picker-indicator:hover {
+        opacity: 1;
+        background-color: rgb(255 255 255 / 0.08);
+    }
+
     :focus-visible {
         outline: 2px solid var(--color-gold);
         outline-offset: 2px;
