@@ -9,6 +9,7 @@ import type {
     PaginatedData,
     SeoMetaPayload,
 } from '@/types/content';
+import { renderWhatsAppText } from '@/utils/whatsappText';
 
 defineOptions({ layout: AppLayout });
 
@@ -67,11 +68,10 @@ const postedAt = (value: string) =>
                     >
                         {{ item.title }}
                     </h2>
-                    <p
+                    <div
                         class="mt-4 text-sm leading-7 break-words whitespace-pre-line text-white/75"
-                    >
-                        {{ item.body }}
-                    </p>
+                        v-html="renderWhatsAppText(item.body)"
+                    ></div>
                 </article>
             </div>
 

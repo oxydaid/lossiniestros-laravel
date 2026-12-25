@@ -25,6 +25,7 @@ import type {
     PaginatedData,
     SeoMetaPayload,
 } from '@/types/content';
+import { renderWhatsAppText } from '@/utils/whatsappText';
 
 defineOptions({ layout: AdminLayout });
 
@@ -109,11 +110,10 @@ function confirmDelete() {
                             {{ item.author_name }} ·
                             {{ postedAt(item.created_at) }}
                         </p>
-                        <p
+                        <div
                             class="mt-2 line-clamp-3 text-xs whitespace-pre-line text-white/70"
-                        >
-                            {{ item.body }}
-                        </p>
+                            v-html="renderWhatsAppText(item.body)"
+                        ></div>
                     </div>
                     <div class="flex shrink-0 gap-1.5">
                         <UiButton
@@ -174,6 +174,10 @@ function confirmDelete() {
                         maxlength="4000"
                         rows="8"
                     />
+                    <p class="mt-1 text-[10px] text-white/40">
+                        Format WhatsApp: *tebal*, _miring_, ~coret~, `kode`,
+                        &gt; kutipan, - daftar.
+                    </p>
                     <p
                         v-if="editingId !== null"
                         class="mt-1 text-[10px] text-white/40"
