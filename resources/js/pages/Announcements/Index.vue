@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Megaphone } from 'lucide-vue-next';
 import { index } from '@/actions/App/Http/Controllers/AnnouncementController';
+import AnnouncementBody from '@/components/announcements/AnnouncementBody.vue';
 import PagerNav from '@/components/common/PagerNav.vue';
 import SeoHead from '@/components/common/SeoHead.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
@@ -9,7 +10,6 @@ import type {
     PaginatedData,
     SeoMetaPayload,
 } from '@/types/content';
-import { renderWhatsAppText } from '@/utils/whatsappText';
 
 defineOptions({ layout: AppLayout });
 
@@ -26,7 +26,7 @@ const postedAt = (value: string) =>
     <SeoHead :seo="seo" />
 
     <main class="flex-1 bg-dark px-6 py-16 sm:py-24 lg:px-10">
-        <div class="mx-auto max-w-3xl">
+        <div class="mx-auto max-w-5xl">
             <div v-reveal class="border-b border-white/10 pb-10">
                 <p
                     class="mb-4 flex items-center gap-2 text-[10px] tracking-[.35em] text-gold uppercase"
@@ -48,12 +48,12 @@ const postedAt = (value: string) =>
                 Belum ada pengumuman.
             </p>
 
-            <div v-else class="mt-10 space-y-6">
+            <div v-else class="mt-10 grid items-start gap-6 md:grid-cols-2">
                 <article
                     v-for="item in announcements.data"
                     :key="item.id"
                     v-reveal
-                    class="border border-white/10 bg-surface p-6 sm:p-7"
+                    class="min-w-0 border border-white/10 bg-surface p-6 only:col-span-full sm:p-7"
                 >
                     <p
                         class="text-[10px] tracking-[.2em] text-white/45 uppercase"
@@ -68,10 +68,7 @@ const postedAt = (value: string) =>
                     >
                         {{ item.title }}
                     </h2>
-                    <div
-                        class="mt-4 text-sm leading-7 break-words whitespace-pre-line text-white/75"
-                        v-html="renderWhatsAppText(item.body)"
-                    ></div>
+                    <AnnouncementBody :body="item.body" :title="item.title" />
                 </article>
             </div>
 

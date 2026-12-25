@@ -20,7 +20,7 @@ class AnnouncementController extends Controller
         $seo = $seoBuilder->forPage($content, '/announcements', "Pengumuman — {$brand}", "Pengumuman terbaru dari {$brand}.");
 
         return Inertia::render('Announcements/Index', [
-            'announcements' => Announcement::query()->latest('id')->paginate(10, ['id', 'title', 'body', 'author_name', 'created_at']),
+            'announcements' => Announcement::query()->latest('id')->paginate(6, ['id', 'title', 'body', 'author_name', 'created_at']),
             'seo' => $seo,
         ])->withViewData(['seo' => $seo]);
     }
