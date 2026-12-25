@@ -18,7 +18,7 @@ const footer = computed(() => page.props.site.footer);
 const showAdminLink = computed(() => {
     const role = page.props.auth?.user?.role;
 
-    return role === undefined || role === 'admin' || role === 'officer';
+    return role === undefined || role !== 'member';
 });
 </script>
 

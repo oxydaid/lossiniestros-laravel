@@ -28,7 +28,7 @@ interface StaffUser {
     id: number;
     name: string;
     email: string;
-    role: 'admin' | 'officer';
+    role: 'admin' | 'officer' | 'author';
     created_at: string;
 }
 
@@ -38,7 +38,12 @@ const toast = useToast();
 const deleting = ref(false);
 const selfId = computed(() => usePage().props.auth?.user?.id);
 
-const emptyForm = () => ({ name: '', email: '', role: 'officer', password: '' });
+const emptyForm = () => ({
+    name: '',
+    email: '',
+    role: 'officer',
+    password: '',
+});
 
 const {
     editorOpen,
@@ -54,7 +59,8 @@ const {
 } = useCrudModal<ReturnType<typeof emptyForm>, StaffUser>(emptyForm);
 
 const roleOptions = [
-    { value: 'officer', label: 'Officer — galeri, SSRP, pelamar' },
+    { value: 'author', label: 'Author — tulis SSRP & upload galeri' },
+    { value: 'officer', label: 'Officer — galeri, SSRP, pelamar, pengumuman' },
     { value: 'admin', label: 'Admin — semua akses' },
 ];
 
@@ -94,7 +100,10 @@ function confirmDelete() {
             </UiButton>
         </UiCard>
 
-        <UiCard v-if="!users.length" class="p-10 text-center text-sm text-white/50">
+        <UiCard
+            v-if="!users.length"
+            class="p-10 text-center text-sm text-white/50"
+        >
             Belum ada user.
         </UiCard>
 
@@ -105,13 +114,20 @@ function confirmDelete() {
                         <p class="flex items-center gap-2 text-sm">
                             <span class="truncate">{{ user.name }}</span>
                             <UiBadge>{{ user.role }}</UiBadge>
-                            <span v-if="user.id === selfId" class="text-[10px] text-gold">
+                            <span
+                                v-if="user.id === selfId"
+                                class="text-[10px] text-gold"
+                            >
                                 (Anda)
                             </span>
                         </p>
                         <p class="truncate text-xs text-white/45">
                             {{ user.email }} · dibuat
-                            {{ formatDate(toDateInput(new Date(user.created_at))) }}
+                            {{
+                                formatDate(
+                                    toDateInput(new Date(user.created_at)),
+                                )
+                            }}
                         </p>
                     </div>
                     <div class="flex shrink-0 gap-1.5">
@@ -153,19 +169,38 @@ function confirmDelete() {
             <form class="space-y-4" @submit.prevent="save">
                 <div>
                     <UiLabel for="user-name">Username *</UiLabel>
-                    <UiInput id="user-name" v-model="form.name" required maxlength="80" />
+                    <UiInput
+                        id="user-name"
+                        v-model="form.name"
+                        required
+                        maxlength="80"
+                    />
                 </div>
                 <div>
                     <UiLabel for="user-email">Email *</UiLabel>
-                    <UiInput id="user-email" v-model="form.email" type="email" required />
+                    <UiInput
+                        id="user-email"
+                        v-model="form.email"
+                        type="email"
+                        required
+                    />
                 </div>
                 <div>
                     <UiLabel for="user-role">Peran *</UiLabel>
-                    <UiSelect id="user-role" v-model="form.role" :options="roleOptions" />
+                    <UiSelect
+                        id="user-role"
+                        v-model="form.role"
+                        :options="roleOptions"
+                    />
                 </div>
                 <div>
                     <UiLabel for="user-password">
-                        Password {{ editingId === null ? '*' : '(kosongkan jika tidak diubah)' }}
+                        Password
+                        {{
+                            editingId === null
+                                ? '*'
+                                : '(kosongkan jika tidak diubah)'
+                        }}
                     </UiLabel>
                     <UiInput
                         id="user-password"
@@ -177,7 +212,9 @@ function confirmDelete() {
                     />
                 </div>
                 <div class="flex justify-end gap-2 pt-2">
-                    <UiButton variant="outline" @click="closeEditor">Batal</UiButton>
+                    <UiButton variant="outline" @click="closeEditor"
+                        >Batal</UiButton
+                    >
                     <UiButton type="submit" :disabled="saving">
                         {{ saving ? 'Menyimpan...' : 'Simpan' }}
                     </UiButton>

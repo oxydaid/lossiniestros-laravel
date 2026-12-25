@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { router } from '@inertiajs/vue3';
+import { router, usePage } from '@inertiajs/vue3';
 import { ArrowDown, ArrowUp, Edit3, Plus, Trash2 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import {
@@ -28,6 +28,9 @@ import { renderSafeMarkdown } from '@/utils/markdown';
 import { thumbUrl, useOriginal } from '@/utils/thumb';
 
 defineOptions({ layout: AdminLayout });
+
+// Authors may add and edit, but deleting stays with officers.
+const canDelete = usePage().props.auth?.user?.role !== 'author';
 
 defineProps<{
     stories: Story[];
@@ -204,6 +207,7 @@ function confirmDelete() {
                         variant="outline"
                         size="icon"
                         class="border-red-500/40 text-red-300"
+                        v-if="canDelete"
                         :aria-label="`Hapus ${story.title}`"
                         @click="requestDelete(story)"
                     >

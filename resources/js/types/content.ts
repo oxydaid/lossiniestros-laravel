@@ -176,10 +176,11 @@ export interface SiteContent {
         whatsappLabel: string;
         whatsappUrl: string;
         /** Server-only: stripped from public pages, present in the admin editor. */
-        discordWebhookUrl: string;
+        /** Server-only: edited on the integrations page, never sent to the content form. */
+        discordWebhookUrl?: string;
     };
     /** Server-only, like the recruitment webhook. */
-    leave: { discordWebhookUrl: string };
+    leave?: { discordWebhookUrl: string };
     rules: {
         eyebrow: string;
         titleTop: string;
@@ -276,6 +277,14 @@ export interface StorySummary {
     cover_url: string;
     panel_count: number;
     chapter: number;
+}
+
+export interface AnnouncementRecord {
+    id: number;
+    title: string;
+    body: string;
+    author_name: string;
+    created_at: string;
 }
 
 export interface LeaveRecord {

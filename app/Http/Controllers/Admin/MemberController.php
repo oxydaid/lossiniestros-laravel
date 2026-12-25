@@ -90,7 +90,7 @@ class MemberController extends Controller
     public function role(Request $request, Member $member): RedirectResponse
     {
         // Full admin is never granted from here.
-        $role = $request->validate(['role' => ['required', 'in:member,officer']])['role'];
+        $role = $request->validate(['role' => ['required', 'in:member,officer,author']])['role'];
         User::query()->where('member_id', $member->id)->firstOrFail()->update(['role' => $role]);
 
         return back()->with('toast', ['type' => 'success', 'message' => "Hak akses {$member->ic_name}: {$role}."]);

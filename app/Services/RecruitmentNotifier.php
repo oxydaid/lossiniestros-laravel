@@ -13,13 +13,23 @@ class RecruitmentNotifier
 {
     public function __construct(
         private readonly SiteContentService $siteContent,
+        private readonly WhatsAppNotifier $whatsApp,
     ) {}
 
     /**
-     * Post the application to the faction's Discord channel, retrying while Discord is down.
+     * Post the application to the members' WhatsApp group and the faction's Discord channel, retrying while Discord is down.
      */
     public function notify(RecruitmentApplication $application): void
     {
+        $this->whatsApp->toGroup(implode("\n", [
+            "*Pendaftaran Baru (#{$application->id})*",
+            "Nama IC: {$application->ic_name}",
+            "Discord: {$application->discord_tag}",
+            'Alasan: '.Str::limit($application->reason, 500),
+            '',
+            'Detail (khusus officer, perlu login): '.route('admin.recruitment.index'),
+        ]));
+
         $content = $this->siteContent->getContent();
         $webhookUrl = trim((string) data_get($content, 'joinModal.discordWebhookUrl'));
         if ($webhookUrl === '') {

@@ -12,6 +12,8 @@ import {
     Images,
     Layers,
     LogOut,
+    Megaphone,
+    Plug,
     Menu,
     Package,
     UserCog,
@@ -28,7 +30,9 @@ import {
     editContent,
     editSeo,
 } from '@/actions/App/Http/Controllers/Admin/ContentController';
+import { index as announcementsIndex } from '@/actions/App/Http/Controllers/Admin/AnnouncementController';
 import { index as galleryIndex } from '@/actions/App/Http/Controllers/Admin/GalleryController';
+import IntegrationController from '@/actions/App/Http/Controllers/Admin/IntegrationController';
 import { index as leavesIndex } from '@/actions/App/Http/Controllers/Admin/LeaveController';
 import { index as membersIndex } from '@/actions/App/Http/Controllers/Admin/MemberController';
 import { index as organizationIndex } from '@/actions/App/Http/Controllers/Admin/OrganizationController';
@@ -112,9 +116,24 @@ const allNavGroups = [
                 label: 'Konten & Gambar',
                 icon: FileEdit,
             },
+            {
+                href: announcementsIndex.url(),
+                label: 'Pengumuman',
+                icon: Megaphone,
+            },
             { href: galleryIndex.url(), label: 'Galeri Foto', icon: Images },
             { href: storiesIndex.url(), label: 'Cerita SSRP', icon: BookOpen },
             { href: editSeo.url(), label: 'SEO & Open Graph', icon: Globe },
+        ],
+    },
+    {
+        label: 'Integrasi',
+        items: [
+            {
+                href: IntegrationController.url(),
+                label: 'Discord & WhatsApp',
+                icon: Plug,
+            },
         ],
     },
     {
@@ -134,27 +153,32 @@ const allNavGroups = [
     },
 ];
 
-const officerPages: string[] = [
-    weeksIndex.url(),
-    treasuryCash.url(),
-    treasuryInventory.url(),
-    recruitmentIndex.url(),
-    leavesIndex.url(),
-    galleryIndex.url(),
-    storiesIndex.url(),
-];
-const navGroups = computed(() =>
-    page.props.auth?.user?.role === 'officer'
+const authorPages: string[] = [galleryIndex.url(), storiesIndex.url()];
+const pagesByRole: Record<string, string[]> = {
+    author: authorPages,
+    officer: [
+        ...authorPages,
+        weeksIndex.url(),
+        treasuryCash.url(),
+        treasuryInventory.url(),
+        recruitmentIndex.url(),
+        leavesIndex.url(),
+        announcementsIndex.url(),
+    ],
+};
+const navGroups = computed(() => {
+    const allowed = pagesByRole[page.props.auth?.user?.role ?? ''];
+    return allowed
         ? allNavGroups
               .map((group) => ({
                   ...group,
                   items: group.items.filter((item) =>
-                      officerPages.includes(item.href),
+                      allowed.includes(item.href),
                   ),
               }))
               .filter((group) => group.items.length)
-        : allNavGroups,
-);
+        : allNavGroups;
+});
 
 const currentPath = computed(() => page.url.split('?')[0]);
 const storageMode = computed(() => page.props.auth?.storageMode);

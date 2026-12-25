@@ -23,8 +23,9 @@ class ContentController extends Controller
         $seo = $this->seo->forAdmin($content, 'Konten & Gambar');
 
         return Inertia::render('Admin/Content', [
-            'siteContent' => $content,
-            'defaultContent' => config('faction.default_content'),
+            // Secrets are edited on the integrations page, so this form never sends them back stale.
+            'siteContent' => SiteContentService::withoutSecrets($content),
+            'defaultContent' => SiteContentService::withoutSecrets(config('faction.default_content')),
             'seo' => $seo,
         ])->withViewData(['seo' => $seo]);
     }

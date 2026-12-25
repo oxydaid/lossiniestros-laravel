@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { router } from '@inertiajs/vue3';
+import { router, usePage } from '@inertiajs/vue3';
 import { Edit3, Eye, EyeOff, Plus, Trash2 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import {
@@ -25,6 +25,9 @@ import { formatDate } from '@/utils/date';
 import { thumbUrl, useOriginal } from '@/utils/thumb';
 
 defineOptions({ layout: AdminLayout });
+
+// Authors may add and edit, but deleting stays with officers.
+const canDelete = usePage().props.auth?.user?.role !== 'author';
 
 const props = defineProps<{
     items: GalleryItem[];
@@ -201,6 +204,7 @@ function confirmDelete() {
                                 variant="outline"
                                 size="icon"
                                 class="border-red-500/40 text-red-300"
+                                v-if="canDelete"
                                 :aria-label="`Hapus ${item.title}`"
                                 @click="requestDelete(item)"
                             >

@@ -173,6 +173,15 @@ return [
         'leave' => [
             'discordWebhookUrl' => '',
         ],
+        // GoWA (WhatsApp REST API) settings; server-only like the webhooks.
+        'whatsapp' => [
+            'baseUrl' => 'https://gowa.oxyda.my.id',
+            'username' => '',
+            'password' => '',
+            'deviceId' => '',
+            'communityId' => '',
+            'groupId' => '',
+        ],
         'rules' => [
             'eyebrow' => 'Code of Conduct',
             'titleTop' => 'GANG',

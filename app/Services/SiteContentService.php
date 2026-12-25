@@ -36,14 +36,22 @@ class SiteContentService
     }
 
     /**
-     * Content safe for visitors: the recruitment webhook URL stays on the server.
+     * Content safe for visitors: webhooks and WhatsApp credentials stay on the server.
      *
      * @return array<string, mixed>
      */
     public function getPublicContent(): array
     {
-        $content = $this->getContent();
-        unset($content['joinModal']['discordWebhookUrl'], $content['leave']);
+        return self::withoutSecrets($this->getContent());
+    }
+
+    /**
+     * @param  array<string, mixed>  $content
+     * @return array<string, mixed>
+     */
+    public static function withoutSecrets(array $content): array
+    {
+        unset($content['joinModal']['discordWebhookUrl'], $content['leave'], $content['whatsapp']);
 
         return $content;
     }

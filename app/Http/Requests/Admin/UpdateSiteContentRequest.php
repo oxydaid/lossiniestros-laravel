@@ -134,6 +134,15 @@ class UpdateSiteContentRequest extends FormRequest
             'leave' => ['sometimes', 'array'],
             'leave.discordWebhookUrl' => ['sometimes', 'nullable', 'string', 'max:255', 'regex:#^https://(?:(?:canary|ptb)\.)?discord(?:app)?\.com/api/webhooks/\d+/[\w-]+$#'],
 
+            'whatsapp' => ['sometimes', 'array'],
+            'whatsapp.baseUrl' => ['sometimes', 'nullable', 'url:https', 'max:255'],
+            'whatsapp.username' => ['sometimes', 'nullable', 'string', 'max:120'],
+            // Blank keeps the saved password; the page never receives it back.
+            'whatsapp.password' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'whatsapp.deviceId' => ['sometimes', 'nullable', 'string', 'max:120'],
+            'whatsapp.communityId' => ['sometimes', 'nullable', 'string', 'regex:/^[\d-]+@g\.us$/'],
+            'whatsapp.groupId' => ['sometimes', 'nullable', 'string', 'regex:/^[\d-]+@g\.us$/'],
+
             'rules' => ['sometimes', 'array'],
             'rules.eyebrow' => ['sometimes', 'nullable', 'string', 'max:160'],
             'rules.titleTop' => ['sometimes', 'required', 'string', 'max:80'],
@@ -175,6 +184,9 @@ class UpdateSiteContentRequest extends FormRequest
             'theme.*.regex' => 'Warna tema harus berupa kode hex, misalnya #DA4E4E.',
             'joinModal.discordWebhookUrl.regex' => 'URL webhook harus berupa https://discord.com/api/webhooks/...',
             'leave.discordWebhookUrl.regex' => 'URL webhook harus berupa https://discord.com/api/webhooks/...',
+            'whatsapp.baseUrl.url' => 'URL GoWA harus berupa https://...',
+            'whatsapp.communityId.regex' => 'ID grup pengumuman komunitas harus berupa 1203...@g.us.',
+            'whatsapp.groupId.regex' => 'ID grup harus berupa 1203...@g.us.',
             'territory.zones.*.name.required' => 'Nama zona wajib diisi.',
             'rules.groups.*.title.required' => 'Judul grup rules wajib diisi.',
         ];
@@ -189,6 +201,9 @@ class UpdateSiteContentRequest extends FormRequest
     {
         /** @var array<string, mixed> $data */
         $data = $this->validated();
+        if (array_key_exists('password', $data['whatsapp'] ?? []) && blank($data['whatsapp']['password'])) {
+            unset($data['whatsapp']['password']);
+        }
 
         return $this->nullsToEmptyStrings($data);
     }

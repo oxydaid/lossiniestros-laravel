@@ -1,11 +1,13 @@
 <?php
 
+use App\Http\Controllers\Admin\AnnouncementController as AdminAnnouncementController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\BackupController;
 use App\Http\Controllers\Admin\ContentController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DivisionController;
 use App\Http\Controllers\Admin\GalleryController as AdminGalleryController;
+use App\Http\Controllers\Admin\IntegrationController;
 use App\Http\Controllers\Admin\LeaveController as AdminLeaveController;
 use App\Http\Controllers\Admin\MediaUploadController;
 use App\Http\Controllers\Admin\MemberController;
@@ -16,6 +18,7 @@ use App\Http\Controllers\Admin\StoryController as AdminStoryController;
 use App\Http\Controllers\Admin\TreasuryTransactionController;
 use App\Http\Controllers\Admin\TreasuryWeekController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\IcStoryController;
@@ -35,6 +38,7 @@ Route::get('/members/{member}', [MemberDirectoryController::class, 'show'])->whe
 Route::get('/structure', [OrganizationPageController::class, 'structure'])->name('structure');
 Route::get('/rules', [OrganizationPageController::class, 'rules'])->name('rules');
 Route::get('/gallery', [GalleryController::class, 'index'])->name('gallery.index');
+Route::get('/announcements', [AnnouncementController::class, 'index'])->name('announcements.index');
 Route::get('/ssrp', [StoryController::class, 'index'])->name('ssrp.index');
 Route::get('/ssrp-maker', [StoryController::class, 'maker'])->name('ssrp.maker');
 Route::get('/ssrp/{story}', [StoryController::class, 'show'])->whereNumber('story')->name('ssrp.show');
@@ -45,6 +49,9 @@ Route::get('/treasury/inventory', [TreasuryController::class, 'inventory'])->nam
 Route::post('/recruitment', [RecruitmentController::class, 'store'])
     ->middleware('throttle:recruitment')
     ->name('recruitment.store');
+Route::get('/recruitment/{application}', [RecruitmentController::class, 'show'])
+    ->middleware('signed')
+    ->name('recruitment.show');
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 // Lets unknown URLs through the web middleware so the 404 page gets its session and shared props.
 Route::fallback(fn () => abort(404));
@@ -80,16 +87,25 @@ Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->n
 Route::get('/admin/login', fn () => redirect()->route('login'));
 
 Route::prefix('admin')->group(function (): void {
-    // Officers share these with admins.
-    Route::middleware(['auth', 'can:panel'])->group(function (): void {
+    // Authors, officers and admins write stories and upload photos.
+    Route::middleware(['auth', 'can:author'])->group(function (): void {
         Route::get('/gallery', [AdminGalleryController::class, 'index'])->name('admin.gallery.index');
         Route::post('/gallery', [AdminGalleryController::class, 'store'])->name('admin.gallery.store');
         Route::put('/gallery/{item}', [AdminGalleryController::class, 'update'])->name('admin.gallery.update');
-        Route::delete('/gallery/{item}', [AdminGalleryController::class, 'destroy'])->name('admin.gallery.destroy');
         Route::get('/ssrp', [AdminStoryController::class, 'index'])->name('admin.ssrp.index');
         Route::post('/ssrp', [AdminStoryController::class, 'store'])->name('admin.ssrp.store');
         Route::put('/ssrp/{story}', [AdminStoryController::class, 'update'])->name('admin.ssrp.update');
+        Route::post('/media', [MediaUploadController::class, 'store'])->middleware('throttle:30,1')->name('admin.media.store');
+    });
+
+    // Officers share these with admins.
+    Route::middleware(['auth', 'can:panel'])->group(function (): void {
+        Route::delete('/gallery/{item}', [AdminGalleryController::class, 'destroy'])->name('admin.gallery.destroy');
         Route::delete('/ssrp/{story}', [AdminStoryController::class, 'destroy'])->name('admin.ssrp.destroy');
+        Route::get('/announcements', [AdminAnnouncementController::class, 'index'])->name('admin.announcements.index');
+        Route::post('/announcements', [AdminAnnouncementController::class, 'store'])->name('admin.announcements.store');
+        Route::put('/announcements/{announcement}', [AdminAnnouncementController::class, 'update'])->name('admin.announcements.update');
+        Route::delete('/announcements/{announcement}', [AdminAnnouncementController::class, 'destroy'])->name('admin.announcements.destroy');
         Route::get('/recruitment', [AdminRecruitmentController::class, 'index'])->name('admin.recruitment.index');
         Route::put('/recruitment/{application}', [AdminRecruitmentController::class, 'update'])->name('admin.recruitment.update');
         Route::delete('/recruitment/{application}', [AdminRecruitmentController::class, 'destroy'])->name('admin.recruitment.destroy');
@@ -103,7 +119,6 @@ Route::prefix('admin')->group(function (): void {
         Route::get('/treasury/inventory', [TreasuryTransactionController::class, 'inventory'])->name('admin.treasury.inventory');
         Route::post('/treasury/transactions', [TreasuryTransactionController::class, 'store'])->name('admin.treasury.transactions.store');
         Route::put('/treasury/transactions/{transaction}', [TreasuryTransactionController::class, 'update'])->name('admin.treasury.transactions.update');
-        Route::post('/media', [MediaUploadController::class, 'store'])->middleware('throttle:30,1')->name('admin.media.store');
     });
 
     Route::middleware(['auth', 'can:admin'])->group(function (): void {
@@ -113,6 +128,7 @@ Route::prefix('admin')->group(function (): void {
         Route::get('/content', [ContentController::class, 'editContent'])->name('admin.content');
         Route::get('/seo', [ContentController::class, 'editSeo'])->name('admin.seo');
         Route::put('/content', [ContentController::class, 'update'])->name('admin.content.update');
+        Route::get('/integrations', IntegrationController::class)->name('admin.integrations');
 
         Route::get('/members', [MemberController::class, 'index'])->name('admin.members.index');
         Route::post('/members', [MemberController::class, 'store'])->name('admin.members.store');

@@ -221,12 +221,16 @@ function savePassword() {
                         Form izin
                     </Link>
                     <Link
-                        v-if="page.props.auth?.user?.role === 'officer'"
+                        v-if="
+                            ['officer', 'author'].includes(
+                                page.props.auth?.user?.role ?? '',
+                            )
+                        "
                         :href="panelIndex.url()"
                         class="flex items-center gap-2 rounded border border-white/10 px-3 py-2.5 text-white/70 transition hover:border-gold/50 hover:text-gold"
                     >
                         <Shield class="h-3.5 w-3.5" aria-hidden="true" />
-                        Panel officer
+                        Panel {{ page.props.auth?.user?.role }}
                     </Link>
                     <Link
                         :href="logout.url()"
@@ -345,9 +349,9 @@ function savePassword() {
                                     Urungkan
                                 </button>
                                 <span class="text-[11px] text-white/50">
-                                    Sisa hari ini: {{ tidyQuota.remaining }}
-                                    dari {{ tidyQuota.max }} · maks. 3.000
-                                    karakter
+                                    Sisa hari ini:
+                                    {{ tidyQuota.remaining }} dari
+                                    {{ tidyQuota.max }} · maks. 3.000 karakter
                                 </span>
                             </div>
                             <p

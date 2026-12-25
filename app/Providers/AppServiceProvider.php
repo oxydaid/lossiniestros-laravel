@@ -93,6 +93,8 @@ class AppServiceProvider extends ServiceProvider
 
         Gate::define('admin', fn (User $user): bool => $user->role === 'admin');
         Gate::define('panel', fn (User $user): bool => in_array($user->role, ['admin', 'officer'], true));
+        // Authors only write SSRP stories and upload gallery photos.
+        Gate::define('author', fn (User $user): bool => in_array($user->role, ['admin', 'officer', 'author'], true));
 
         RateLimiter::for('login', function (Request $request): array {
             $key = Str::transliterate(Str::lower($request->string('login')->toString()).'|'.$request->ip());

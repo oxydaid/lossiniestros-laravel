@@ -6,11 +6,15 @@ use App\Http\Controllers\Controller;
 use App\Models\RecruitmentApplication;
 use App\Services\SeoMetaBuilder;
 use App\Services\SiteContentService;
+use App\Services\WhatsAppNotifier;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
+
+use function Illuminate\Support\defer;
 
 class RecruitmentController extends Controller
 {
@@ -37,7 +41,9 @@ class RecruitmentController extends Controller
         ])->withViewData(['seo' => $seo]);
     }
 
-    public function update(Request $request, RecruitmentApplication $application): RedirectResponse
+    private const STATUS_LABELS = ['pending' => 'Menunggu', 'interview' => 'Interview', 'accepted' => 'Diterima', 'rejected' => 'Ditolak'];
+
+    public function update(Request $request, RecruitmentApplication $application, WhatsAppNotifier $whatsApp): RedirectResponse
     {
         $data = $request->validate([
             'status' => ['required', Rule::in(RecruitmentApplication::STATUSES)],
@@ -50,6 +56,12 @@ class RecruitmentController extends Controller
             'status' => $data['status'],
             'admin_notes' => (string) ($data['admin_notes'] ?? ''),
         ]);
+
+        if ($application->wasChanged('status') && $application->whatsapp !== '') {
+            $link = URL::signedRoute('recruitment.show', $application);
+            $label = self::STATUS_LABELS[$application->status];
+            defer(fn () => $whatsApp->toNumber($application->whatsapp, "Halo {$application->ic_name}, status pendaftaran Anda sekarang: *{$label}*.\n\nCek pendaftaran Anda di sini:\n{$link}"));
+        }
 
         return back()->with('toast', ['type' => 'success', 'message' => "Lamaran {$application->ic_name} diperbarui."]);
     }

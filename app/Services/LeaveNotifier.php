@@ -12,25 +12,43 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 /**
- * Posts a member's leave notice to its own Discord channel, apart from the recruitment webhook.
+ * Posts a member's leave notice to its own Discord channel and to the members' WhatsApp group.
  */
 class LeaveNotifier
 {
     public function __construct(
         private readonly SiteContentService $siteContent,
+        private readonly WhatsAppNotifier $whatsApp,
     ) {}
 
     public function isConfigured(): bool
     {
-        return $this->webhookUrl() !== '';
+        return $this->webhookUrl() !== '' || $this->whatsApp->hasGroup();
     }
 
     /**
-     * Sent while the member waits, so a Discord failure can be shown instead of lost.
+     * Sent while the member waits, so a failure can be shown instead of lost. True once either channel has it.
      *
      * @param  array{starts_on: string, ends_on: string, reason: string}  $leave
      */
     public function send(Member $member, array $leave, ?UploadedFile $proof): bool
+    {
+        $sentToWhatsApp = $this->whatsApp->toGroup(implode("\n", [
+            '*Form Perizinan*',
+            "Nama: {$member->ic_name}",
+            'Waktu: '.$this->period($leave['starts_on'], $leave['ends_on']),
+            'Alasan: '.Str::limit($leave['reason'], 1000),
+            '',
+            'Riwayat izin (khusus officer, perlu login): '.route('admin.leaves.index'),
+        ]));
+
+        return $this->sendToDiscord($member, $leave, $proof) || $sentToWhatsApp;
+    }
+
+    /**
+     * @param  array{starts_on: string, ends_on: string, reason: string}  $leave
+     */
+    private function sendToDiscord(Member $member, array $leave, ?UploadedFile $proof): bool
     {
         $webhookUrl = $this->webhookUrl();
         if ($webhookUrl === '') {

@@ -37,7 +37,6 @@ const toast = useToast();
 const form = useForm<SiteContent>(clonePlain(props.siteContent));
 const discordPlaceholder = 'https://dsc.gg/...';
 const whatsappPlaceholder = 'https://wa.me/628...';
-const webhookPlaceholder = 'https://discord.com/api/webhooks/...';
 const activeSection = ref<
     | 'hero'
     | 'theme'
@@ -1063,39 +1062,6 @@ function handleSave() {
                             :placeholder="whatsappPlaceholder"
                         />
                     </div>
-                </div>
-
-                <div class="border-t border-white/10 pt-5">
-                    <UiLabel for="discord-webhook">
-                        Webhook Discord Notifikasi Pelamar (rahasia)
-                    </UiLabel>
-                    <UiInput
-                        id="discord-webhook"
-                        v-model="form.joinModal.discordWebhookUrl"
-                        type="url"
-                        :placeholder="webhookPlaceholder"
-                    />
-                    <p class="mt-1 text-[10px] text-white/40">
-                        Hanya disimpan di server, tidak pernah dikirim ke
-                        pengunjung. Notifikasi diulang otomatis bila Discord
-                        sedang gangguan.
-                    </p>
-                </div>
-
-                <div class="border-t border-white/10 pt-5">
-                    <UiLabel for="leave-webhook">
-                        Webhook Discord Form Perizinan (rahasia)
-                    </UiLabel>
-                    <UiInput
-                        id="leave-webhook"
-                        v-model="form.leave.discordWebhookUrl"
-                        type="url"
-                        :placeholder="webhookPlaceholder"
-                    />
-                    <p class="mt-1 text-[10px] text-white/40">
-                        Channel terpisah dari pelamar. Selama kosong, anggota
-                        tidak bisa mengirim izin.
-                    </p>
                 </div>
 
                 <div

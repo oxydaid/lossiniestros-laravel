@@ -49,7 +49,7 @@ const props = defineProps<{
     search: string;
     divisions: DivisionItem[];
     ranks: RankItem[];
-    accountRoles: Record<number, 'member' | 'officer'>;
+    accountRoles: Record<number, 'member' | 'officer' | 'author'>;
     seo: SeoMetaPayload;
 }>();
 
@@ -352,6 +352,7 @@ function confirmDelete() {
                                         @change="changeRole(m, $event)"
                                     >
                                         <option value="member">Member</option>
+                                        <option value="author">Author</option>
                                         <option value="officer">Officer</option>
                                     </select>
                                     <span v-else class="text-white/30">

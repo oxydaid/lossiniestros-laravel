@@ -39,10 +39,10 @@ class LeaveController extends Controller
         $sent = $notifier->send($member, $leave, $proof);
 
         if (! $sent) {
-            return back()->withErrors(['reason' => 'Izin belum terkirim: webhook Discord belum diatur atau Discord sedang gangguan. Coba lagi sebentar lagi atau hubungi High Command.']);
+            return back()->withErrors(['reason' => 'Izin belum terkirim: Discord/WhatsApp belum diatur atau sedang gangguan. Coba lagi sebentar lagi atau hubungi High Command.']);
         }
 
-        // Kept only once Discord has it, so a failed try can be sent again without a duplicate.
+        // Kept only once Discord or WhatsApp has it, so a failed try can be sent again without a duplicate.
         LeaveRequest::query()->create([
             ...$leave,
             'member_id' => $member->id,

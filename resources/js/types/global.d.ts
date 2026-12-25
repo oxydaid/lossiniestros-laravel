@@ -25,7 +25,7 @@ declare module '@inertiajs/core' {
                 user:
                     | (Pick<User, 'id' | 'name' | 'email'> & {
                           isMember: boolean;
-                          role: 'admin' | 'officer' | 'member';
+                          role: 'admin' | 'officer' | 'author' | 'member';
                       })
                     | null;
                 storageMode: {

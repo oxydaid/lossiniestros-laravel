@@ -13,6 +13,7 @@ import {
     Layers,
     ListChecks,
     MapPin,
+    Megaphone,
     Menu,
     Package,
     PenLine,
@@ -32,6 +33,7 @@ import {
 } from 'reka-ui';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { showLogin } from '@/actions/App/Http/Controllers/Admin/AuthController';
+import { index as announcementsIndex } from '@/actions/App/Http/Controllers/AnnouncementController';
 import { index as galleryIndex } from '@/actions/App/Http/Controllers/GalleryController';
 import { index as homeIndex } from '@/actions/App/Http/Controllers/HomeController';
 import { show as icStory } from '@/actions/App/Http/Controllers/IcStoryController';
@@ -78,6 +80,11 @@ const baseGroups = [
     {
         label: 'Organisasi',
         links: [
+            {
+                href: announcementsIndex.url(),
+                label: 'Pengumuman',
+                icon: Megaphone,
+            },
             {
                 href: structurePage.url(),
                 label: 'Divisi & Jabatan',
